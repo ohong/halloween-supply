@@ -11,8 +11,9 @@
 .mirror-header-actions { display: flex; gap: 20px; align-items: center; }
 .mirror-icon-button { width: 44px; height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; border-radius: 4px; }
 
-.mirror-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px max(var(--gutter), env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left)); }
-.mirror-visual { min-width: 0; }
+.mirror-body { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px max(var(--gutter), env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left)); }
+.mirror-visual { min-width: 0; order: -1; }
+.mirror-rack { order: 1; padding-top: 24px; }
 .mirror-stage { position: relative; height: 58dvh; min-height: 320px; background: var(--grey); overflow: hidden; touch-action: pan-y pinch-zoom; border-radius: 8px; }
 /* Keep the complete outfit in view, including portrait phone video. */
 .mirror-camera { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: contain; background: #161616; }
@@ -54,8 +55,25 @@
 .mirror-link { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; min-height: 36px; border: 0; background: transparent; font-size: 12px; text-decoration: underline; text-underline-offset: 4px; text-align: left; }
 .mirror-feedback { padding-top: 12px; font-size: 13px; color: var(--mid); line-height: 1.5; }
 .mirror-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.mirror-original { position: absolute; width: 16%; min-width: 72px; max-width: 128px; aspect-ratio: 3 / 4; object-fit: cover; top: 16px; right: 16px; border: 2px solid var(--bg); border-radius: 6px; background: var(--ink); }
-.mirror-original.is-mirrored { transform: scaleX(-1); }
+/* Raw camera stays in view so shoppers can compare before and after. */
+.mirror-original { position: absolute; z-index: 2; width: 22%; min-width: 88px; max-width: 168px; aspect-ratio: 3 / 4; right: 16px; bottom: 16px; margin: 0; overflow: hidden; border: 3px solid #fff; border-radius: 12px; background: var(--ink); box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+.mirror-original video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mirror-original video.is-mirrored { transform: scaleX(-1); }
+.mirror-original figcaption { position: absolute; left: 6px; top: 6px; padding: 2px 8px; border-radius: 10px; background: rgba(0,0,0,.6); color: #fff; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Costume rack: the product, without a model, beside the mirror. */
+.mirror-rack { min-width: 0; }
+.mirror-rack > h3 { font-size: 20px; font-weight: 300; color: var(--ink); }
+.mirror-mannequin { margin: 12px 0 0; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; background: radial-gradient(circle at 50% 40%, #f7f6f3, #e6e2da); }
+.mirror-mannequin img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.mirror-rack-list { list-style: none; padding: 0; margin-top: 12px; }
+.mirror-rack-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 8px; border-bottom: 1px solid var(--mirror-line); font-size: 13px; color: var(--ink); border-radius: 4px; }
+.mirror-rack-list li > span:first-child { min-width: 0; }
+.mirror-rack-list small { display: block; margin-top: 2px; font-size: 11px; color: var(--mirror-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mirror-rack-list li > span:last-child { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.mirror-rack-list li.is-new > span:first-child::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 6px 2px 0; border-radius: 50%; background: #c2562b; }
+@media (prefers-reduced-motion: no-preference) { .mirror-rack-list li.is-new { animation: mirror-flash 1.6s ease-out; } }
+@keyframes mirror-flash { from { background: #f6dccd; } to { background: transparent; } }
 .mirror-details { margin-top: 24px; border-block: 1px solid var(--mirror-line); }
 .mirror-details summary { min-height: 48px; padding-block: 14px; cursor: pointer; font-size: 13px; color: var(--ink); }
 .mirror-catalog-label { display: block; margin-top: 12px; font-size: 12px; color: var(--mid); }
@@ -97,13 +115,28 @@
 .mirror-room .live-transcript ::selection { background: var(--grey); color: var(--ink); }
 @media (min-width: 900px) {
   .mirror-header h2 span { display: inline; margin-left: 20px; }
-  .mirror-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; padding-top: 20px; }
-  .mirror-visual { align-self: start; position: sticky; top: 0; }
-  .mirror-stage { height: calc(100dvh - 280px); min-height: 400px; }
+  .mirror-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "visual chat" "visual rack"; align-content: start; gap: 32px; padding-top: 20px; }
+  .mirror-visual { grid-area: visual; align-self: start; position: sticky; top: 0; }
+  .mirror-workbench { grid-area: chat; }
+  .mirror-rack { grid-area: rack; padding-top: 0; }
+  .mirror-stage { height: calc(100dvh - 300px); min-height: 400px; }
+  /* An arched mirror frame makes the preview read as a reflection. */
+  .mirror-stage { border-radius: 200px 200px 18px 18px; border: 10px solid #d9d2c5; box-shadow: 0 0 0 1px #bfb6a6, 0 20px 40px rgba(0,0,0,.18); }
+  .mirror-stage::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 35%); }
+  .mirror-stage.is-idle::after { display: none; }
+  .mirror-camera { object-fit: cover; object-position: 50% 8%; }
+  .mirror-stage-label { top: auto; bottom: 16px; left: 16px; z-index: 2; }
   .mirror-stage-intro { padding: 72px 40px 32px; }
   .mirror-workbench { padding-top: 0; }
 }
-@media (min-width: 1440px) { .mirror-body { grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; } }
+@media (min-width: 1100px) {
+  .mirror-body { grid-template-columns: 240px minmax(0, 1fr) 300px; grid-template-areas: "rack visual chat"; }
+  .mirror-rack { align-self: start; }
+  .mirror-idle-look { display: none; }
+  .mirror-workbench { align-self: start; display: flex; flex-direction: column; }
+  .mirror-room .live-transcript-viewport { max-height: calc(100dvh - 460px); min-height: 160px; }
+}
+@media (min-width: 1440px) { .mirror-body { grid-template-columns: 260px minmax(0, 1fr) 320px; gap: 40px; } }
 @media (max-width: 600px) {
   .mirror-header { gap: 8px; }
   .mirror-header-actions { gap: 12px; }
