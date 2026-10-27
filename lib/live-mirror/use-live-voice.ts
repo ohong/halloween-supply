@@ -351,33 +351,25 @@ export function useLiveVoice(options: VoiceOptions) {
           }
           setError(null);
         }
-        if (!visualMode && needsPreview(answers) && !command.actions.some(action => action.type === "try_look" || action.type === "undo")) {
-          const preview = await sendMirrorCommand({ costumeSlug: latest.current.costume.costume.slug, outfit: latest.current.outfit,
-            text: session.transcript.user || delegated?.text || "", previewOnly: true }, session.controller.signal);
+        if (!visualMode) {
+          // Preview, catalog and budget are independent model calls; run them
+          // together so a multi-part request costs one round trip, not three.
+          const base = { costumeSlug: latest.current.costume.costume.slug, outfit: latest.current.outfit, text: session.transcript.user || delegated?.text || "" };
+          const [preview, found, extra] = await Promise.all([
+            needsPreview(answers) && !command.actions.some(action => action.type === "try_look" || action.type === "undo") ? sendMirrorCommand({ ...base, previewOnly: true }, session.controller.signal) : null,
+            needsCatalog(answers) ? sendMirrorCommand({ ...base, catalogOnly: true, catalogContext: latest.current.catalogContext }, session.controller.signal) : null,
+            needsBudget(answers) && !command.actions.some(action => action.type === "undo") ? sendMirrorCommand({ ...base, budgetOnly: true }, session.controller.signal) : null,
+          ]);
           if (!current() || session.latestDelegation !== delegationId) return;
-          if (delegated && delegated.snapshot !== voiceSnapshot(latest.current)) {
-            syncOutfit(session, { delegationId, content: "The outfit changed while that appearance request was processing. It was not applied. Ask the shopper to try again." }); return;
+          if ((preview || found || extra) && delegated && delegated.snapshot !== voiceSnapshot(latest.current)) {
+            syncOutfit(session, { delegationId, content: "The shopper changed their look while that request was processing. It was not applied. Ask whether they still want it." }); return;
           }
-          command = { ...preview, actions: [...command.actions.filter(action => action.type !== "select" || !preview.actions.some(edit => "pieceId" in edit && edit.pieceId === action.pieceId)), ...preview.actions] };
-        }
-        if (!visualMode && needsCatalog(answers)) {
-          const found = await sendMirrorCommand({ costumeSlug: latest.current.costume.costume.slug, outfit: latest.current.outfit,
-            text: session.transcript.user || delegated?.text || "", catalogOnly: true, catalogContext: latest.current.catalogContext }, session.controller.signal);
-          if (!current() || session.latestDelegation !== delegationId) return;
-          if (delegated && delegated.snapshot !== voiceSnapshot(latest.current)) {
-            syncOutfit(session, { delegationId, content: "The shopper changed their look or search while the catalog was being checked. Those older results were not applied. Ask if they still want that search." }); return;
-          }
-          command = mergeCatalogCommand(command, found);
-        }
-        if (!visualMode && needsBudget(answers) && !command.actions.some(action => action.type === "undo")) {
-          const extra = await sendMirrorCommand({ costumeSlug: latest.current.costume.costume.slug, outfit: latest.current.outfit, text: session.transcript.user || delegated?.text || "", budgetOnly: true }, session.controller.signal);
-          if (!current() || session.latestDelegation !== delegationId) return;
-          if (delegated && delegated.snapshot !== voiceSnapshot(latest.current)) {
-            syncOutfit(session, { delegationId, content: "The outfit changed while the budget was processing. The old request was not applied. Ask if the shopper still wants that budget change." }); return;
-          }
-          command = { ...command, actions: [...command.actions.filter(action => action.type !== "cheapest"), ...extra.actions] };
+          if (preview) command = { ...preview, actions: [...command.actions.filter(action => action.type !== "select" || !preview.actions.some(edit => "pieceId" in edit && edit.pieceId === action.pieceId)), ...preview.actions] };
+          if (found) command = mergeCatalogCommand(command, found);
+          if (extra) command = { ...command, actions: [...command.actions.filter(action => action.type !== "cheapest"), ...extra.actions] };
         }
         if (command.actions.length || command.catalogResults || command.message) await latest.current.onCommand(command);
+        // Report after React re-renders, so the context carries the applied outfit.
         after(session, () => {
           if (!current() || (visualMode && session.latestDelegation !== delegationId)) return;
           syncOutfit(session, { delegationId, content: visualMode
