@@ -60,6 +60,14 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
   const frozenRef = useRef<string | null>(null);
   const frozenOriginalRef = useRef<string | null>(null);
   const [focusedPiece, setFocusedPiece] = useState<string | null>(null);
+  const [seenSelection, setSeenSelection] = useState(outfit.selection);
+  const [changedPieces, setChangedPieces] = useState<string[]>([]);
+  if (seenSelection !== outfit.selection) {
+    // Highlight pieces the stylist just swapped; a whole new look highlights nothing.
+    const changed = Object.keys(outfit.selection).filter(id => seenSelection[id] !== outfit.selection[id]);
+    setSeenSelection(outfit.selection);
+    if (changed.length) setChangedPieces(changed.length < Object.keys(outfit.selection).length ? changed : []);
+  }
   const [notice, setNotice] = useState("");
   const [commandText, setCommandText] = useState("");
   const [sending, setSending] = useState(false);
@@ -426,6 +434,46 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
       <div className="mirror-header-actions"><button className="mirror-link" onClick={returnToPhoto} aria-label="Use photo mode">Photo mode</button><button ref={closeRef} className="mirror-icon-button" onClick={close} aria-label="Close costume mirror"><X size={22} /></button></div>
     </header>
     <div className="mirror-body">
+      <aside className="mirror-rack" aria-label="Your costume">
+        <h3>The costume</h3>
+        <figure className="mirror-mannequin"><img src={costume.costume.image} alt={`${costume.costume.name} costume`} /></figure>
+        <ul className="mirror-rack-list" aria-live="polite">
+          {costume.pieces.map(({ piece, options }) => {
+            const product = options.find(option => option.product.id === outfit.selection[piece.id])?.product;
+            if (!product) return null;
+            const use = outfit.uses[piece.id];
+            return <li key={`${piece.id}:${product.id}`} className={changedPieces.includes(piece.id) ? "is-new" : undefined}>
+              <span>{piece.name}<small>{product.title}</small></span>
+              <span>{use === "owned" ? "Owned" : use === "skip" ? "Skipped" : formatPrice(product.priceCents)}</span>
+            </li>;
+          })}
+        </ul>
+        <div className="mirror-preview-edits" aria-live="polite">{Object.keys(outfit.appearance ?? {}).length > 0 && <><p>Preview edits</p><ul>{Object.entries(outfit.appearance ?? {}).map(([id, edit]) => <li key={id}><span>{costume.pieces.find(({ piece }) => piece.id === id)?.piece.name}</span><span>{[edit.color, edit.style].filter(Boolean).join(" · ")}</span></li>)}</ul><small>Visual changes apply to this preview. Shop items keep their listed colors and styles.</small></>}</div>
+        <details className="mirror-details"><summary>Change costume or pieces</summary>
+        <label className="mirror-catalog-label" htmlFor="mirror-look">Costume</label><select id="mirror-look" value={costume.costume.slug} disabled={switchingLook} onChange={event => void switchLook(event.target.value).catch(() => {})}>{catalogLooks.map(look => <option key={look.slug} value={look.slug}>{look.name}</option>)}</select>
+        <div className="mirror-pieces" aria-label="Selected costume pieces">
+          {costume.pieces.map(({ piece, options }) => {
+            const selectedOption = options.find(option => option.product.id === outfit.selection[piece.id]);
+            const product = selectedOption?.product;
+            if (!product) return null;
+            return <div className={`mirror-piece${focusedPiece === piece.id ? " is-focused" : ""}`} key={piece.id}>
+              <img src={product.cutout ?? product.image} alt={product.title} />
+              <div><label htmlFor={`mirror-piece-${piece.id}`}>{piece.name}</label>
+                <select id={`mirror-piece-${piece.id}`} value={product.id} disabled={outfit.locked.includes(piece.id)} onChange={event => handleCommand({ actions: [{ type: "select", pieceId: piece.id, productId: event.target.value }] })}>
+                  {options.map(({ product: option }) => <option key={option.id} value={option.id} disabled={option.availability === "out_of_stock"}>{option.title} · {formatPrice(option.priceCents)}</option>)}
+                </select>
+                <p>{outfit.uses[piece.id] === "owned" ? "Already owned" : outfit.uses[piece.id] === "skip" ? "Not included" : formatPrice(product.priceCents)}{outfit.locked.includes(piece.id) ? " · Kept" : ""} · {selectedOption?.merchant.name}</p>
+              </div>
+            </div>;
+          })}
+        </div>
+        </details>
+        <a className="btn mirror-shop" href={`/costumes/${costume.costume.slug}?${shopQuery}`} onClick={event => {
+          if (costume.costume.slug === initialCostume.costume.slug) { event.preventDefault(); requestAnimationFrame(() => document.getElementById("selected-outfit")?.scrollIntoView({ behavior: "smooth" })); }
+          close();
+        }}>Shop this look · {formatPrice(outfitTotal(costume, outfit))}<ArrowRight size={16} /></a>
+
+      </aside>
       <section className="mirror-visual" aria-label="Costume preview">
         <div className={`mirror-stage${!video.hasFrames && !phoneStream && !frozen ? " is-idle" : ""}`} onPointerDown={event => {
           if (!event.isPrimary) { swipeStart.current = null; return; }
@@ -444,8 +492,11 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
             <div className="mirror-stage-welcome"><h3>Your costume, live.</h3><p>Start the mirror. Say what you want to change.</p></div>
             {startPanel}
           </div>}
-          {video.cameraStream && video.hasFrames && <video ref={cameraRef} className={`mirror-original${!phoneStream && video.facingMode === "user" ? " is-mirrored" : ""}`} autoPlay playsInline muted aria-label="Original camera" />}
-          <div className="mirror-stage-label" role="status"><span className={live ? "mirror-dot is-live" : "mirror-dot"} />{video.switchingCamera ? "Switching camera…" : frozen ? (phoneStream ? "Frozen preview · phone connected" : "Frozen preview · camera off") : live ? "Live preview" : phoneStream && !video.hasFrames ? connecting ? "Original phone camera · connecting…" : "Phone camera · original view" : connecting ? video.stream ? "Updating your look…" : "Connecting…" : "Your preview"}</div>
+          {video.cameraStream && video.hasFrames && <figure className="mirror-original">
+            <video ref={cameraRef} className={!phoneStream && video.facingMode === "user" ? "is-mirrored" : undefined} autoPlay playsInline muted aria-label="Original camera, before the costume" />
+            <figcaption>Before</figcaption>
+          </figure>}
+          <div className="mirror-stage-label" role="status"><span className={live ? "mirror-dot is-live" : "mirror-dot"} />{video.switchingCamera ? "Switching camera…" : frozen ? (phoneStream ? "Frozen preview · phone connected" : "Frozen preview · camera off") : live ? "After · live" : phoneStream && !video.hasFrames ? connecting ? "Original phone camera · connecting…" : "Phone camera · original view" : connecting ? video.stream ? "Updating your look…" : "Connecting…" : "Your preview"}</div>
 
         </div>
         {phoneStream && !video.hasFrames && !frozen && <div className="mirror-phone-start">{startPanel}</div>}
@@ -496,31 +547,6 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
             </div>
           </li>)}</ul>}
         </section>}
-        <div className="mirror-preview-edits" aria-live="polite">{Object.keys(outfit.appearance ?? {}).length > 0 && <><p>Preview edits</p><ul>{Object.entries(outfit.appearance ?? {}).map(([id, edit]) => <li key={id}><span>{costume.pieces.find(({ piece }) => piece.id === id)?.piece.name}</span><span>{[edit.color, edit.style].filter(Boolean).join(" · ")}</span></li>)}</ul><small>Visual changes apply to this preview. Shop items keep their listed colors and styles.</small></>}</div>
-        <details className="mirror-details"><summary>Costumes &amp; pieces</summary>
-        <label className="mirror-catalog-label" htmlFor="mirror-look">Costume</label><select id="mirror-look" value={costume.costume.slug} disabled={switchingLook} onChange={event => void switchLook(event.target.value).catch(() => {})}>{catalogLooks.map(look => <option key={look.slug} value={look.slug}>{look.name}</option>)}</select>
-        <div className="mirror-pieces" aria-label="Selected costume pieces">
-          {costume.pieces.map(({ piece, options }) => {
-            const selectedOption = options.find(option => option.product.id === outfit.selection[piece.id]);
-            const product = selectedOption?.product;
-            if (!product) return null;
-            return <div className={`mirror-piece${focusedPiece === piece.id ? " is-focused" : ""}`} key={piece.id}>
-              <img src={product.cutout ?? product.image} alt={product.title} />
-              <div><label htmlFor={`mirror-piece-${piece.id}`}>{piece.name}</label>
-                <select id={`mirror-piece-${piece.id}`} value={product.id} disabled={outfit.locked.includes(piece.id)} onChange={event => handleCommand({ actions: [{ type: "select", pieceId: piece.id, productId: event.target.value }] })}>
-                  {options.map(({ product: option }) => <option key={option.id} value={option.id} disabled={option.availability === "out_of_stock"}>{option.title} · {formatPrice(option.priceCents)}</option>)}
-                </select>
-                <p>{outfit.uses[piece.id] === "owned" ? "Already owned" : outfit.uses[piece.id] === "skip" ? "Not included" : formatPrice(product.priceCents)}{outfit.locked.includes(piece.id) ? " · Kept" : ""} · {selectedOption?.merchant.name}</p>
-              </div>
-            </div>;
-          })}
-        </div>
-        </details>
-        <a className="btn mirror-shop" href={`/costumes/${costume.costume.slug}?${shopQuery}`} onClick={event => {
-          if (costume.costume.slug === initialCostume.costume.slug) { event.preventDefault(); requestAnimationFrame(() => document.getElementById("selected-outfit")?.scrollIntoView({ behavior: "smooth" })); }
-          close();
-        }}>Shop this look · {formatPrice(outfitTotal(costume, outfit))}<ArrowRight size={16} /></a>
-
       </section>
     </div>
   </div>;
