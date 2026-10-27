@@ -90,24 +90,19 @@ to the app's state; GPT Live receives fresh visual observations only when the sh
 appearance feedback; control state alone is not visual evidence. Video and
 microphone data continue to use their separate providers.
 
-The server builds the earlier product-reference board from local catalog assets.
-Each cell uses a product cutout when available, otherwise its catalog image.
-The browser sends the board as `reference_image_url` to
-`decart/lucy-2-5/realtime`, with prompt expansion disabled. The prompt asks Lucy
-to substitute those garments and preserve the camera person's face, hair,
-body shape, skin tone, pose, background and lighting. Owned pieces remain unchanged.
-Color and style overrides still apply to garments.
+The live video is text-only. The server sends `decart/lucy-2-5/realtime` a
+prompt with prompt expansion disabled and no `reference_image_url`. The prompt
+opens by locking the camera person's face, hair, skin tone, body and pose, then
+names each selected piece with a short catalog title. Owned pieces stay as the
+camera shows them, and color and style overrides still apply to garments.
 
-This restores the rendering behavior from before commit `dc2349d`, while keeping
-camera switching and on-request GPT Live visual feedback. It does not revert
-photo generation or catalog changes. The separate fal Lucy 2.1 VTON endpoint
-is not used.
-
-A reference board can contain a merchant model when no cutout exists. The prompt
-instructs Lucy to treat references as garments, never identity references, but
-this is not an enforced face lock. Do not promise unchanged faces based on a
-successful connection or prompt check. Visual comparisons with the original
-camera remain available through GPT Live.
+An earlier version sent a board of product images as the reference. Lucy treats
+a reference image as a character-swap source, and merchant photos often show a
+model, so the shopper's face was replaced. Removing the image removes that path.
+The tradeoff is lower garment fidelity, because Lucy now works from names, not
+pixels. This is still not an enforced face lock: do not promise unchanged faces
+from a successful connection or prompt check. Visual comparisons with the
+original camera remain available through GPT Live.
 
 ## Lifetime and rendering limits
 
