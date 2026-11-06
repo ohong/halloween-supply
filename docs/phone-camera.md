@@ -25,7 +25,7 @@ The alternative was to run Lucy on the phone and forward its output. Keeping inf
 
 The photo stylist edits the current costume's choices. Generating or refreshing a photo remains an explicit button press. Full-costume cycling stays in the live mirror.
 
-Both tabs must remain visible. Hiding either tab or locking the phone stops sharing. Unused pairing links expire after ten minutes. In testing mode, connected phone cameras and Lucy/GPT Live sessions have no app-imposed duration cutoff. Outside testing mode, phone streams end after ten minutes and mirror sessions after three minutes. See [testing policy](./mirror-session-limits.md). Freezing Lucy stops its paid connection while the phone's raw preview stays connected; the interface states that distinction.
+Both tabs must remain visible. The phone requests a screen wake lock while sharing, where supported, to prevent automatic screen sleep. The browser or operating system can decline or release this lock. Hiding either tab or manually locking the phone still stops sharing. Unused pairing links expire after ten minutes. In testing mode, connected phone cameras and Lucy/GPT Live sessions have no app-imposed duration cutoff. Outside testing mode, phone streams end after ten minutes and mirror sessions after three minutes. See [testing policy](./mirror-session-limits.md). Freezing Lucy stops its paid connection while the phone's raw preview stays connected; the interface states that distinction. A failed Lucy connection keeps the phone paired and shows its original view in the main stage. Transient provider failures get at most two automatic retries; account access, credit, and invalid-input failures stop immediately.
 
 ## Configuration
 
@@ -59,3 +59,22 @@ Physical iPhone/Safari behavior, cellular connectivity, and camera quality must 
 The connection repair passed raw streaming, delayed candidate delivery (seven seconds), repeated full-resolution photo capture, camera switching, disconnect during camera switching, and all-track cleanup in two Chromium contexts. Authentication checks reject missing credentials, another phone claimant, wrong-role descriptions, unauthorized candidate writes, and oversized candidate lists. These checks do not establish physical iPhone/Safari connectivity.
 
 Cloudflare Realtime activation is currently blocked: the dashboard subscription action returns “The requested operation is not allowed.” TURN credentials are not configured and forced-relay verification remains pending. The account shows Super Administrator privileges and paid invoices; the provider does not expose the reason for rejection. Do not report the relay as active until activation, credentials, and forced-relay streaming all pass.
+
+## October 30 reliability verification
+
+The local two-browser provider run passed two injected signaling failures followed
+by real Lucy video and GPT Live audio. The existing voice session survived both
+retries. Phone freeze/resume, a phone lens switch during live processing, photo-mode
+return, phone microphone reuse, and complete disconnect cleanup also passed. No
+desktop camera or microphone opened. Camera and speech inputs were synthetic.
+
+The failure-path run passed unknown-error recovery, terminal credit/access/input
+errors, a three-attempt capacity limit, consent withdrawal, leaving during backoff,
+and phone track/peer/wake-lock cleanup. Provider failures in this run were injected
+at the WebSocket boundary; phone-to-desktop WebRTC was real. The broader real-provider
+mirror run also passed voice commands, look changes, mute, save, freeze/resume,
+shopping-state restoration, mobile swipe, and Escape.
+
+These results establish the tested desktop-browser flows. They do not establish
+physical iPhone/Safari behavior, cellular networking, relay availability, or
+continuous provider availability.

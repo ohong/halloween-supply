@@ -5,7 +5,7 @@ import { frame, connectPeer, pairRequest, sendPhoto } from "@/lib/phone-camera/c
 import "./virtual-try-on.css";
 import "./phone-camera.css";
 
-type Session = { id: string; token: string; controller: AbortController; peer?: RTCPeerConnection; channel?: RTCDataChannel; stream?: MediaStream; expiry?: ReturnType<typeof setTimeout>; heartbeat?: ReturnType<typeof setInterval>; lastPing: number };
+type Session = { id: string; token: string; controller: AbortController; peer?: RTCPeerConnection; channel?: RTCDataChannel; stream?: MediaStream; wakeLock?: WakeLockSentinel; expiry?: ReturnType<typeof setTimeout>; heartbeat?: ReturnType<typeof setInterval>; lastPing: number };
 export function PhoneCapture() {
   const sessionRef = useRef<Session | null>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -22,6 +22,7 @@ export function PhoneCapture() {
     if (session) {
       if (session.channel?.readyState === "open") session.channel.send(JSON.stringify({ type: "stop" }));
       session.controller.abort(); clearTimeout(session.expiry); clearInterval(session.heartbeat);
+      void session.wakeLock?.release().catch(() => {});
       session.stream?.getTracks().forEach(track => track.stop()); session.peer?.close();
       void fetch(`/api/camera-pair/${session.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${session.token}` }, keepalive: true }).catch(() => {});
     }
@@ -60,6 +61,12 @@ export function PhoneCapture() {
         if (!current()) return;
         if (config.unlimitedSession) clearTimeout(session.expiry);
         setStatus("connected"); setNote("Your camera is visible on the computer."); session.lastPing = Date.now();
+        // Prevent automatic screen sleep from interrupting camera sharing.
+        // Browsers can decline or release this lock; keeping the page open is still required.
+        if (navigator.wakeLock) void navigator.wakeLock.request("screen").then(lock => {
+          if (current()) session.wakeLock = lock;
+          else void lock.release().catch(() => {});
+        }).catch(() => {});
         session.heartbeat = setInterval(() => { if (Date.now() - session.lastPing > 12_000) fail("Your computer stopped responding. Scan a new code to reconnect."); }, 3000);
       };
       channel.onclose = () => fail("Your computer disconnected. Scan a new code to reconnect.");

@@ -17,6 +17,15 @@ const desktopContext = await browser.newContext({viewport:{width:1440,height:110
 const phoneContext = await browser.newContext({viewport:{width:390,height:844},isMobile:true,permissions:['camera','microphone']});
 const desktop=await desktopContext.newPage(), phone=await phoneContext.newPage();
 const errors=[], checks=[];
+let rejectedConnections = 0;
+if (process.env.PHONE_RECOVERY_E2E === '1') {
+ assert.equal(process.env.PHONE_PROVIDER_E2E, '1', 'Recovery verification finishes with real provider video.');
+ await desktop.routeWebSocket(/wss:\/\/fal\.run\/decart\/lucy-2-5\//, socket => {
+  if (rejectedConnections >= 2) { socket.connectToServer(); return; }
+  rejectedConnections++;
+  socket.onMessage(() => socket.send(JSON.stringify({ type: 'error', error: 'Temporary signaling failure' })));
+ });
+}
 const log=(check,data={})=>{checks.push({check,...data});console.log(JSON.stringify(checks.at(-1)));};
 for(const page of [desktop,phone]) {
  page.setDefaultTimeout(20000);
@@ -114,9 +123,18 @@ try{
   }
   await desktop.getByRole('button',{name:'Try it on live',exact:true}).click();
   const mirror=desktop.getByRole('dialog',{name:/Costume Mirror/});
+  await desktop.waitForFunction(()=>document.querySelector('video[aria-label="Connected phone camera, original view"]')?.videoWidth>0);
+  log('original-phone-view-fills-mirror-before-provider-start');
   await mirror.getByRole('checkbox').check();
   const voiceOnly=process.env.PHONE_VOICE_ONLY==='1';
   await mirror.getByRole('button',{name:voiceOnly?'Start voice styling':'Start my mirror',exact:true}).click();
+  if(process.env.PHONE_RECOVERY_E2E==='1') {
+   await mirror.getByText(/Reconnecting costume video/).waitFor({timeout:45000});
+   assert.equal(await mirror.locator('.mirror-error').count(),0);
+   await desktop.waitForFunction(()=>{const v=document.querySelector('video[aria-label="Connected phone camera, original view"]');return v?.videoWidth>0&&v.currentTime>0;});
+   await desktop.screenshot({path:path.join(output,'recovering-phone-preview.png')});
+   log('provider-retry-keeps-original-phone-view');
+  }
   if(!voiceOnly){
   const videoDeadline=Date.now()+60000;
   let decoded=false;
@@ -131,6 +149,11 @@ try{
   }
   await desktop.waitForFunction(()=>window.cameraTest.events.some(event=>event.type==='session.started'),{}, {timeout:30000});
   assert.equal(await desktop.evaluate(()=>window.cameraTest.requests.length),0);
+  if(process.env.PHONE_RECOVERY_E2E==='1') {
+   assert.equal(rejectedConnections,2);
+   assert.equal(await desktop.evaluate(()=>window.cameraTest.events.filter(event=>event.type==='session.started').length),1,'Video retries must retain the existing voice session.');
+   log('two-signaling-failures-recover-to-real-generated-video-without-restarting-voice');
+  }
   const stats=await desktop.evaluate(async()=>{const result=[];for(const peer of window.cameraTest.peers)for(const stat of (await peer.getStats()).values())if(stat.type==='inbound-rtp')result.push({kind:stat.kind,framesDecoded:stat.framesDecoded,totalSamplesReceived:stat.totalSamplesReceived});return result;});
   log(voiceOnly?'real-gpt-live-uses-phone-media':'real-lucy-and-gpt-live-use-phone-media',{stats});
   if(process.env.PHONE_TESTING_MODE==='1') {
@@ -146,6 +169,29 @@ try{
   await desktop.waitForFunction(id=>document.getElementById('mirror-piece-fringe-jacket')?.value===id,cheap,{timeout:35000});
   assert.equal(await mirror.locator('.mirror-error').count(),0);
   log('spoken-phone-command-changes-live-outfit');
+  if(process.env.PHONE_RECOVERY_E2E==='1') {
+   await mirror.getByRole('button',{name:'Freeze look',exact:true}).click();
+   await desktop.waitForFunction(()=>window.cameraTest.peers.filter(peer=>peer.connectionState==='connected').length===2);
+   assert.equal(await phone.evaluate(()=>window.cameraTest.tracks.filter(track=>track.kind==='video'&&track.readyState==='live').length),1);
+   await mirror.getByRole('button',{name:'Resume camera',exact:true}).click();
+   await desktop.waitForFunction(()=>{const v=document.querySelector('video[aria-label="Live costume preview"]');return v?.videoWidth>0&&v.currentTime>0&&!document.querySelector('.mirror-freeze')?.disabled;},null,{timeout:60000});
+   assert.equal(await desktop.evaluate(()=>window.cameraTest.requests.length),0);
+   assert.equal(await desktop.evaluate(()=>window.cameraTest.events.filter(event=>event.type==='session.started').length),1);
+   log('freeze-resume-retains-phone-and-voice-without-desktop-camera');
+   const beforeSwitch=await desktop.evaluate(async()=>{
+    const peer=window.cameraTest.peers.find(peer=>peer.connectionState==='connected'&&peer.getSenders().some(sender=>sender.track?.kind==='video'));
+    for(const stat of (await peer.getStats()).values())if(stat.type==='outbound-rtp'&&stat.kind==='video')return stat.framesEncoded;
+   });
+   await phone.getByRole('button',{name:'Switch camera',exact:true}).click();
+   await desktop.waitForFunction(async before=>{
+    const peer=window.cameraTest.peers.find(peer=>peer.connectionState==='connected'&&peer.getSenders().some(sender=>sender.track?.kind==='video'));
+    if(!peer)return false;
+    for(const stat of (await peer.getStats()).values())if(stat.type==='outbound-rtp'&&stat.kind==='video'&&stat.framesEncoded>before+10)return true;
+    return false;
+   },beforeSwitch);
+   assert.equal(await desktop.evaluate(()=>window.cameraTest.peers.filter(peer=>peer.connectionState==='connected').length),3);
+   log('phone-lens-switch-keeps-sending-real-video-to-lucy');
+  }
   await mirror.getByRole('button',{name:'Use photo mode',exact:true}).click();
   assert.equal(await desktop.getByText('Phone camera connected',{exact:true}).isVisible(),true);
   await desktop.waitForFunction(()=>window.cameraTest.peers.filter(peer=>peer.connectionState==='connected').length===1,{}, {timeout:10000});
