@@ -18,7 +18,7 @@
 /* Keep the complete outfit in view, including portrait phone video. */
 .mirror-camera { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: contain; background: #161616; }
 .mirror-hidden { display: none; }
-.mirror-stage-intro { position: relative; display: flex; flex-direction: column; justify-content: safe flex-end; height: 100%; overflow-y: auto; padding: 72px 24px 24px; isolation: isolate; }
+.mirror-stage-intro { position: relative; display: flex; flex-direction: column; justify-content: safe flex-end; height: 100%; overflow-y: auto; padding: 72px 24px 24px; isolation: isolate; background: var(--grey); }
 .mirror-idle-look { position: absolute; top: 0; right: 0; width: 55%; height: 100%; object-fit: contain; opacity: .3; z-index: -1; pointer-events: none; }
 .mirror-stage-welcome, .mirror-start { position: relative; width: min(100%, 480px); }
 .mirror-stage-welcome { margin-bottom: 24px; }
@@ -36,6 +36,8 @@
 .mirror-below-stage > p { font-size: 12px; line-height: 1.6; color: var(--mirror-muted); }
 .mirror-start { display: grid; gap: 12px; }
 .mirror-start > button { justify-self: start; }
+.mirror-phone-start { padding: 16px 0; }
+.mirror-phone-start .mirror-start { width: 100%; }
 .mirror-phone-setup summary { min-height: 44px; padding-block: 12px; cursor: pointer; font-size: 12px; color: var(--mid); }
 .mirror-phone-setup .phone-camera-controls { margin-top: 0; }
 .mirror-consent { display: flex; gap: 12px; align-items: flex-start; font-size: 12px; line-height: 1.5; color: var(--fg); }
