@@ -32,7 +32,7 @@ Each piece uses a fresh web and image search. A second retail phrasing is used o
 
 Category aliases cover jerseys, cleats, fedoras, crossbelts and medal groups. Horned headwear can be sold as a headband or Viking helmet; the image check decides whether its shape and horn color fit.
 
-A lightweight relevance check prefers the garment type and common color. Close alternatives and shop collection pages can appear with a clear shop link. Social/reference sites, clearly unrelated product types, child/pet/doll substitutions, digital patterns and the project's blocked retailers remain excluded. Existing merchant URL hints can supplement a failed discovery, but saved prices, stock and match verdicts are never replayed.
+A lightweight relevance check prefers the garment type and common color. Close alternatives and shop collection pages can appear with a clear shop link. Social/reference sites, clearly unrelated product types, child/pet/doll substitutions, digital patterns and redirect-only short links remain excluded. Retailers and marketplaces, including Amazon.com and large chains, are allowed. Searches use the US market without a local-store restriction. Existing merchant URL hints can supplement a failed discovery, but saved prices, stock and match verdicts are never replayed.
 
 A `candidate` event shows a title, merchant, shop link and optional image immediately. Merchant data adds photos, currency, price, availability and sizes independently. Unknown facts stay unknown. Collection pages say “Browse matches at shop”; they are not represented as individual purchasable products. Non-USD items may appear with their actual currency and an external shop link.
 

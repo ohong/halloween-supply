@@ -1,6 +1,6 @@
 # Halloween Supply
 
-A curated costume store built from individual pieces at independent merchants.
+A curated costume store built from individual pieces at retailers and marketplaces, including Amazon.com.
 All 50 costumes have saved shopping catalogs with three distinct price points
 for each purchasable component: $, $$, and $$$. Components are separate garments,
 confirmed bundles, or clearly described DIY supplies. Every look supports merchant

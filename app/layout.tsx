@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   metadataBase: new URL("https://halloween.supply"),
   title: "Halloween Supply — costumes built from pieces",
-  description: "Halloween costumes built from individual pieces, sourced from independent and Bay Area shops. One checkout.",
+  description: "Halloween costumes built from individual pieces, sourced from retailers and marketplaces, including Amazon.com. One checkout.",
   openGraph: { title: "Halloween Supply", description: "Halloween costumes built from individual pieces.", type: "website" },
 };
 

@@ -10,7 +10,7 @@ Done means that on the deployed `halloween.supply` site, a visitor can:
 
 1. Open the home page.
 2. Click the cowboy costume.
-3. See its pieces, each with a default pick sourced from a non-big-box merchant.
+3. See its pieces, each with a default pick sourced from a suitable retailer or marketplace.
 4. Swap any piece for one of two alternatives.
 5. Tell the shopping assistant their sizes.
 6. Pay the sum of merchant prices through Stripe Checkout.
@@ -21,13 +21,9 @@ The page loads instantly from precomputed data in Turso, and the order shows up 
 
 **Catalog.** Costumes are curated, never generated from what users type. V1 ships one costume, the cowboy. More costumes come after the full flow works, and costumes users design themselves are a much later idea.
 
-**Sourcing rules.** National big-box retailers are hard-blocked: Amazon, Spirit Halloween, Party City, Halloween City, Walmart, Target, Temu, Shein and similar. These are allowed:
+**Sourcing rules.** Retailers and marketplaces of any size are allowed, including Amazon.com, national chains, Etsy, vintage stores, and independent brands. Search by garment type, color, material, and style. Do not limit discovery to local or small businesses.
 
-- Etsy shops.
-- Secondhand, vintage and pawn shops. Pulling live inventory from Bay Area vintage stores through Firecrawl is ideal.
-- Niche DTC brands.
-
-Being in the Bay Area isn't a filter. It gives a merchant a ranking boost and a visible **support-local badge**.
+Rank products by relevance, quality, and value. Verified local shops can retain a support-local badge and remain available through an explicit local-only filter.
 
 **Curation.** Each piece gets one default pick and a **swap** control showing two alternatives. The default cart is complete in one click.
 
