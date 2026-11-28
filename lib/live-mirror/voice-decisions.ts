@@ -73,6 +73,8 @@ export function commandFromAnswers(answers: DecisionAnswer[], costume: CostumeVi
     uncertain = true;
     return undefined;
   };
+  // Undo always restores one complete snapshot, even if a look choice also arrives.
+  if (choice("action") === "undo") return { actions: [{ type: "undo" }] };
   const requestedLook = choice("look");
   const currentIndex = looks.findIndex(item => item.slug === costume.costume.slug);
   const look = requestedLook === "next" || requestedLook === "previous"
@@ -101,19 +103,20 @@ export function commandFromAnswers(answers: DecisionAnswer[], costume: CostumeVi
 }
 
 export function needsBudget(answers: DecisionAnswer[]) {
-  return answers.some(answer => answer.type === "choice" && answer.name === "needs_budget" && answer.choice === "yes");
+  return answers.some(answer => answer.type === "choice" && answer.name === "needs_budget" && answer.choice === "yes" && typeof answer.confidence === "number" && answer.confidence >= minimumEditConfidence && answer.confidence <= 1);
 }
 
 export function needsCatalog(answers: DecisionAnswer[]) {
-  return answers.some(answer => answer.type === "choice" && answer.name === "catalog_search" && answer.choice === "yes");
+  return answers.some(answer => answer.type === "choice" && answer.name === "catalog_search" && answer.choice === "yes" && typeof answer.confidence === "number" && answer.confidence >= minimumEditConfidence && answer.confidence <= 1);
 }
 
 export function needsPreview(answers: DecisionAnswer[]) {
-  return answers.some(answer => answer.type === "choice" && answer.name === "preview_edit" && answer.choice === "yes");
+  return answers.some(answer => answer.type === "choice" && answer.name === "preview_edit" && answer.choice === "yes" && typeof answer.confidence === "number" && answer.confidence >= minimumEditConfidence && answer.confidence <= 1);
 }
 
 /** A catalog recommendation must not overwrite an explicit current-piece edit. */
 export function mergeCatalogCommand(current: MirrorCommand, found: MirrorCommand): MirrorCommand {
+  if (found.requiresClarification) return { ...found, actions: [] };
   const edited = new Set(current.actions.flatMap(action => ["select", "use", "appearance"].includes(action.type) && "pieceId" in action ? [action.pieceId] : []));
   return { ...found, actions: [...current.actions, ...found.actions.filter(action => action.type !== "mix" || !edited.has(action.replacesPieceId ?? action.source.pieceId))] };
 }

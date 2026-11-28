@@ -53,8 +53,8 @@ export function resolveVideoOutfit(costume: CostumeView, input: z.infer<typeof v
 
 export function videoOutfitPrompt(outfit: ReturnType<typeof resolveVideoOutfit>) {
   // The complete desired outfit is sent every time: Decart set() replaces state.
-  // No reference image: Lucy treats one as a character-swap source, and merchant
-  // photos often show a model, so the shopper's face was being replaced.
+  // Merchant photos can contain another person. Send garment text so those
+  // models cannot become identity inputs to the video provider.
   const short = (title: string) => title.length > 70 ? `${title.slice(0, 67).trimEnd()}...` : title;
   const preserve = outfit.owned.length ? ` Keep their own ${outfit.owned.join(", ")} unchanged.` : "";
   const skip = outfit.skipped.length ? ` Omit: ${outfit.skipped.join(", ")}.` : "";

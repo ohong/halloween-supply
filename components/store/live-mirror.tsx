@@ -11,15 +11,18 @@ import type { CostumeView } from "@/lib/types";
 import type { MirrorCatalogContext, MirrorCatalogLook, MirrorCatalogResults, MirrorCommand, MirrorOutfit, MirrorAction, VisualFeedbackMode } from "@/lib/live-mirror/types";
 import { costumes } from "@/lib/costumes";
 import { applyActions, createOutfit, outfitTotal } from "@/lib/live-mirror/state";
+import { recordMirrorTiming } from "@/lib/live-mirror/timing";
 import { sendMirrorCommand, useLiveVoice } from "@/lib/live-mirror/use-live-voice";
+import { useGeminiLiveVoice } from "@/lib/live-mirror/use-gemini-live-voice";
 import { useLiveVideo } from "@/lib/live-mirror/use-live-video";
-import { captureFeedbackFrame, sendVisualFeedback, type FeedbackFrames } from "@/lib/live-mirror/visual-feedback";
+import { captureFeedbackFrame, sendVisualFeedback, type FeedbackFrames, type FeedbackOutfit } from "@/lib/live-mirror/visual-feedback";
 import { VoiceStateIndicator } from "./voice-state-indicator";
 import { LiveTranscript, useLiveTranscript } from "./live-transcript";
 import "./live-mirror.css";
 import { PhoneCameraControls, usePhoneCamera } from "./phone-camera";
 
-type Props = { costume: CostumeView; initialOutfit: MirrorOutfit; onApply: (outfit: MirrorOutfit, costume?: CostumeView) => void };
+type VoiceProvider = "openai" | "gemini";
+type Props = { costume: CostumeView; initialOutfit: MirrorOutfit; onApply: (outfit: MirrorOutfit, costume?: CostumeView) => void; voiceProvider?: VoiceProvider };
 const copyOutfit = (outfit: MirrorOutfit): MirrorOutfit => ({ ...outfit, ...(outfit.appearance ? { appearance: Object.fromEntries(Object.entries(outfit.appearance).map(([id, value]) => [id, { ...value }])) } : {}), selection: { ...outfit.selection }, uses: { ...outfit.uses }, locked: [...outfit.locked], ...(outfit.mixes ? { mixes: outfit.mixes.map(ref => ({ ...ref })) } : {}) });
 
 export function LiveMirror(props: Props) {
@@ -34,7 +37,10 @@ export function LiveMirror(props: Props) {
   </>;
 }
 
-function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }: Props & { onClose: () => void }) {
+function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose, voiceProvider: serverProvider = "openai" }: Props & { onClose: () => void }) {
+  // ?voice=gemini|openai overrides the server flag for testing.
+  const [provider] = useState<VoiceProvider>(() => { const requested = new URLSearchParams(window.location.search).get("voice"); return requested === "gemini" || requested === "openai" ? requested : serverProvider; });
+  const gemini = provider === "gemini";
   const [costume, setCostume] = useState(initialCostume);
   const costumeRef = useRef(costume);
   const lookCache = useRef(new Map([[initialCostume.costume.slug, initialCostume]]));
@@ -108,11 +114,21 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
     if (mode === "likeness" && !original) throw new Error("The paired original camera image is unavailable. Resume the camera and ask again.");
     const frames: FeedbackFrames = mode === "likeness" ? { mode, preview, original: original!, frozen: !!frozenImage } : { mode, preview, frozen: !!frozenImage };
     if (!unchanged()) throw new Error("The preview changed before I could check it. Please ask again.");
-    const result = await sendVisualFeedback(frames, question, signal);
+    const { selection, uses, appearance } = outfitRef.current;
+    const selected: FeedbackOutfit = costumeRef.current.pieces.flatMap(({ piece, options }) => {
+      const product = options.find(option => option.product.id === selection[piece.id])?.product ?? options[0]?.product;
+      const color = appearance?.[piece.id]?.color;
+      return product && (uses[piece.id] ?? "buy") === "buy" ? [{ piece: piece.name.slice(0, 100), product: product.title.slice(0, 200), ...(color ? { color } : {}) }] : [];
+    }).slice(0, 20);
+    const result = await sendVisualFeedback(frames, question, signal, selected);
     if (!unchanged()) throw new Error("The preview changed while I was checking it. Please ask again.");
     return result;
   }, [consent, video.isCurrent, video.switchingCamera]);
-  const voice = useLiveVoice({ costume, outfit, microphone: phoneStream, catalogContext, pendingLook: switchingLook, preview: { status: video.status, isCurrent: video.isCurrent, frozen: !!frozen, error: video.error }, onFocus: setFocusedPiece, onCommand: (command) => commandHandler.current(command), onVisualFeedback: assessPreview, onTranscript: transcript.receive });
+  const voiceOptions = { costume, outfit, microphone: phoneStream, catalogContext, pendingLook: switchingLook, preview: { status: video.status, isCurrent: video.isCurrent, frozen: !!frozen, error: video.error }, onFocus: setFocusedPiece, onCommand: (command: MirrorCommand) => commandHandler.current(command), onVisualFeedback: assessPreview, onTranscript: transcript.receive };
+  // Both hooks are always called (Rules of Hooks); only the selected one is ever started, the other stays idle.
+  const openaiVoice = useLiveVoice(voiceOptions);
+  const geminiVoice = useGeminiLiveVoice({ ...voiceOptions, stream: video.stream });
+  const voice = gemini ? geminiVoice : openaiVoice;
   const stopRef = useRef({ video: video.stop, voice: voice.stop });
   useEffect(() => {
     if (previousPhone.current !== phoneStream) {
@@ -157,7 +173,11 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
     void fetch("/api/live-mirror/video", { signal: controller.signal }).then(async (response) => {
       if (!response.ok) throw new Error("Couldn't check camera and voice availability. Try again.");
       const result = await response.json();
-      setAvailability({ videoAvailable: result.videoAvailable === true, voiceAvailable: result.voiceAvailable === true });
+      // With Gemini selected, voice availability comes from the Gemini token route instead of the OpenAI key check.
+      const voiceAvailable = gemini
+        ? await fetch("/api/live-mirror/gemini-token", { signal: controller.signal }).then(reply => reply.ok ? reply.json() : null).then(body => body?.voiceAvailable === true)
+        : result.voiceAvailable === true;
+      setAvailability({ videoAvailable: result.videoAvailable === true, voiceAvailable });
     }).catch((error: unknown) => { if (!controller.signal.aborted) setConfigError(error instanceof Error ? error.message : "Camera and voice are unavailable. Try again."); });
     return () => {
       controller.abort();
@@ -169,7 +189,7 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
       document.body.style.overflow = previousOverflow;
       document.documentElement.style.overscrollBehavior = previousOverscroll;
     };
-  }, []);
+  }, [gemini]);
 
   useEffect(() => {
     if (videoRef.current) videoRef.current.srcObject = video.stream;
@@ -226,7 +246,7 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
   }, [capture, costume.costume.slug]);
 
   const freeze = useCallback(() => {
-    if (!video.isCurrent) { setNotice("Wait for the latest outfit to finish updating before freezing your preview."); return; }
+    if (!video.isCurrent) { setNotice("Wait for video and the latest control request before freezing your preview."); return; }
     const frame = capture();
     if (!frame) { setNotice("Start your camera preview before freezing a look."); return; }
     frozenRef.current = frame;
@@ -269,7 +289,7 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
     for (const offset of [1, -1]) void loadLook(catalogLooks[(index + offset + catalogLooks.length) % catalogLooks.length].slug).catch(() => {});
   }, [catalogLooks, costume.costume.slug, loadLook]);
 
-  const switchLook = useCallback(async (slug: string, selection?: Record<string, string>) => {
+  const switchLook = useCallback(async (slug: string, selection?: Record<string, string>, trailing: MirrorAction[] = []) => {
     if (!slug) return;
     lookRequest.current?.abort();
     mixRequest.current?.abort();
@@ -286,7 +306,8 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
         throw new Error("That search result changed. Search for the item again.");
       }
       const base: Partial<MirrorOutfit> = slug === costumeRef.current.costume.slug ? outfitRef.current : slug === initialCostume.costume.slug ? initialOutfit : {};
-      const nextOutfit = createOutfit(next, { ...base, budget: outfitRef.current.budget, selection: { ...base.selection, ...selection } });
+      const created = createOutfit(next, { ...base, budget: outfitRef.current.budget, selection: { ...base.selection, ...selection } });
+      const nextOutfit = applyActions(next, created, trailing.filter(action => action.type === "budget" || action.type === "cheapest")).outfit;
       historyRef.current = [...historyRef.current, { outfit: copyOutfit(outfitRef.current), costume: costumeRef.current }].slice(-30);
       setHistory(historyRef.current);
       costumeRef.current = next;
@@ -316,7 +337,11 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
       setNotice("");
     }
     const newLook = command.actions.find(action => action.type === "try_look");
-    if (newLook?.type === "try_look") { await switchLook(newLook.costumeSlug, newLook.selection); return; }
+    if (newLook?.type === "try_look") {
+      await switchLook(newLook.costumeSlug, newLook.selection, command.actions);
+      if (command.timing) recordMirrorTiming("state_applied", command.timing.startedAt, command.timing.mode);
+      return;
+    }
     if (lookRequest.current) return;
     if (command.message && !command.catalogResults) setNotice(command.message);
     const mixes = command.actions.filter((action): action is Extract<MirrorAction, { type: "mix" }> => action.type === "mix");
@@ -347,6 +372,7 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
       if (action.type === "freeze") freeze();
       if (action.type === "resume") resume();
     }
+    if (command.timing) recordMirrorTiming("state_applied", command.timing.startedAt, command.timing.mode);
   }, [remember, undo, saveLook, freeze, resume, switchLook]);
   useEffect(() => { commandHandler.current = handleCommand; }, [handleCommand]);
 
@@ -371,7 +397,7 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
       await handleCommand(command);
       if (command.message) transcript.append(command.message, "assistant");
     } catch (error) { if (!controller.signal.aborted) setNotice(error instanceof Error ? error.message : "That request didn't go through. Try again."); }
-    finally { if (!controller.signal.aborted) setSending(false); }
+    finally { if (requestRef.current === controller) setSending(false); }
   }
 
   async function addSearchProduct(match: NonNullable<MirrorCatalogResults>["matches"][number]) {
@@ -389,7 +415,7 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
       await handleCommand(command);
       if (command.message) transcript.append(command.message, "assistant");
     } catch (error) { if (!controller.signal.aborted) setNotice(error instanceof Error ? error.message : "That piece could not be added."); }
-    finally { if (!controller.signal.aborted) setSending(false); }
+    finally { if (requestRef.current === controller) setSending(false); }
   }
 
   function trapFocus(event: React.KeyboardEvent<HTMLDivElement>) {
@@ -421,7 +447,7 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
     {configError && <p className="mirror-notice">{configError}</p>}
     {availability && (availability.videoAvailable || availability.voiceAvailable) && <>
       <p className="mirror-muted">{phoneStream ? `Using your phone camera. ${phoneStream.getAudioTracks().length ? "Voice uses your phone microphone." : "Voice uses this computer’s microphone."}` : "Use this device’s camera. On a phone, you can flip between the front and back cameras."}</p>
-      <label className="mirror-consent"><input type="checkbox" checked={consent} onChange={(event) => { setConsent(event.target.checked); if (!event.target.checked) { video.stop(); voice.stop(); } }} /><span>{availability.videoAvailable ? "Allow my camera video to be processed by Decart, connected through fal, for live try-on. " : ""}{availability.voiceAvailable ? "Allow my microphone audio to be processed by OpenAI for voice controls. " : ""}When I ask how I look, send the preview to OpenAI. Likeness questions also send the paired original camera image. Media stops when I close the mirror.</span></label>
+      <label className="mirror-consent"><input type="checkbox" checked={consent} onChange={(event) => { setConsent(event.target.checked); if (!event.target.checked) { video.stop(); voice.stop(); } }} /><span>{availability.videoAvailable ? "Allow my camera video to be processed by Decart, connected through fal, for live try-on. " : ""}{availability.voiceAvailable ? `Allow my microphone audio to be processed by ${gemini ? "Google" : "OpenAI"} for voice controls. ` : ""}{gemini ? availability.voiceAvailable ? "While voice is on, the live preview is streamed to Google about once per second so the stylist can see it. " : "" : "When I ask how I look, send the preview to OpenAI. Likeness questions also send the paired original camera image. "}Media stops when I close the mirror.</span></label>
       <button className="btn" disabled={!canStart || connecting} onClick={startSession}><Camera size={17} />{connecting ? "Connecting…" : availability.videoAvailable ? video.error ? "Retry my mirror" : "Start my mirror" : "Start voice styling"}</button>
       <details className="mirror-phone-setup" open={phone.status !== "idle" || phone.error ? true : undefined}><summary>{phoneStream ? "Connected phone camera" : "Connect another phone as a camera"}</summary><PhoneCameraControls compact showPreview={!phoneStream} /></details>
     </>}

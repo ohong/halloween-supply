@@ -90,31 +90,25 @@ to the app's state; GPT Live receives fresh visual observations only when the sh
 appearance feedback; control state alone is not visual evidence. Video and
 microphone data continue to use their separate providers.
 
-The live video is text-only. The server sends `decart/lucy-2-5/realtime` a
-prompt with prompt expansion disabled and no `reference_image_url`. The prompt
-opens by locking the camera person's face, hair, skin tone, body and pose, then
-names each selected piece with a short catalog title. Owned pieces stay as the
-camera shows them, and color and style overrides still apply to garments.
+The reference route returns a bounded text prompt for the complete selected
+outfit. The browser sends it to `decart/lucy-2-5/realtime` with prompt expansion
+disabled. It sends no `reference_image_url`. Merchant photos can show another
+person; omitting them removes that person from the provider's identity input.
+The prompt asks Lucy to preserve the shopper and their owned clothing.
 
-An earlier version sent a board of product images as the reference. Lucy treats
-a reference image as a character-swap source, and merchant photos often show a
-model, so the shopper's face was replaced. Removing the image removes that path.
-The tradeoff is lower garment fidelity, because Lucy now works from names, not
-pixels. This is still not an enforced face lock: do not promise unchanged faces
-from a successful connection or prompt check. Visual comparisons with the
-original camera remain available through GPT Live.
+This is not an enforced face lock. Do not promise unchanged faces from a
+successful connection or prompt check. OpenCV-grounded visual feedback and
+paired original-camera comparisons remain available on request.
 
 ## Lifetime and rendering limits
 
 Camera capture starts only after consent and an explicit Start action. Closing,
 leaving, or hiding the page releases media. Freeze disconnects video and releases
 the camera while voice remains available; Resume creates a new video connection.
-Transient video failures get at most two automatic retries, with a fresh token
-and full provider-connection cleanup before each attempt. Credit, access, and
-invalid-input failures stop immediately. Further retries require an explicit
-button press. Recovery retains the camera and voice connection and does not
-extend the session cutoff. Closing, hiding, or withdrawing processing consent
-cancels pending retries. Outside testing mode, each UI
+Transient failures receive at most three provider attempts while the phone
+preview stays connected. Billing, authentication, and invalid-input failures
+stop immediately. Consent withdrawal and closing cancel pending retries. After
+retry exhaustion, the shopper can retry explicitly. Outside testing mode, each UI
 session stops after three minutes. Token expiry alone does not terminate a running fal session; the
 three-minute limit is client-side, not a provider-enforced spending cap.
 
@@ -168,18 +162,20 @@ iPhone/Safari behavior or connectivity across networks that require TURN.
 Check the actual reference routes without paid inference or camera access:
 
 ```sh
-MIRROR_BASE_URL=http://localhost:3028 node scripts/verify-mirror-identity.mjs
+MIRROR_BASE_URL=http://localhost:3028 node e2e/verify-mirror-identity.mjs
 ```
 
 This checks every published look at three available product tiers, plus color
-and owned-piece changes. It verifies that product boards and face preservation
-instructions remain present. It does not measure generated likeness.
+and owned-piece changes. It verifies that no image reaches Lucy and that bounded
+preservation prompts remain present. It does not measure generated likeness.
+See [selective control evidence](./mirror-control-evidence.md) for current
+command checks, cancellation checks, timings, and provider limits.
 
 ```sh
 bun install
 bun run dev --port 3025
 # In another terminal; this spends fal/OpenAI credits:
-LIVE_MIRROR_E2E=1 node scripts/verify-live-mirror.mjs
+LIVE_MIRROR_E2E=1 node e2e/verify-live-mirror.mjs
 ```
 
 The test uses Playwright Chromium, `ffmpeg`, and macOS `say`. Install Chromium with
@@ -198,7 +194,7 @@ and Decisions calls are real. This test does not use a sleeping user's devices.
 For voice-only interaction coverage, run:
 
 ```sh
-LIVE_MIRROR_E2E=1 MIRROR_BASE_URL=http://localhost:3025 node scripts/verify-voice-mirror.mjs
+LIVE_MIRROR_E2E=1 MIRROR_BASE_URL=http://localhost:3025 node e2e/verify-voice-mirror.mjs
 ```
 
 This uses synthetic speech and a catalog mannequin with real GPT Live,
@@ -287,7 +283,7 @@ proof of identity changes. Small, blurred or covered faces limit comparison.
 Run the real-provider check with synthetic camera and speech input:
 
 ```sh
-LIVE_MIRROR_E2E=1 MIRROR_BASE_URL=http://localhost:3028 node scripts/verify-mirror-feedback.mjs
+LIVE_MIRROR_E2E=1 MIRROR_BASE_URL=http://localhost:3028 node e2e/verify-mirror-feedback.mjs
 ```
 
 This checks the actual browser, Lucy, GPT Live, Decisions and vision route.

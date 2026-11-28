@@ -5,6 +5,7 @@ import type { ManagedRealtimeSession, LucyRealtimeSession } from "@fal-ai/client
 import type { MirrorContext, MirrorStatus } from "./types";
 import { videoOutfitRequest } from "./video-outfit";
 import { readMirrorResponse } from "./read-response";
+import { recordMirrorTiming } from "./timing";
 import { lucyWithFailures, videoFailureFor, type VideoFailure } from "./video-failure";
 
 type Reference = { prompt: string };
@@ -28,6 +29,8 @@ type VideoSession = {
   switching?: boolean;
   external: boolean;
   attempt: number;
+  startedAt: number;
+  openedAt?: number;
   attemptController?: AbortController;
 };
 async function referenceFor(key: string, signal: AbortSignal) {
@@ -41,7 +44,7 @@ async function closeAttempt(session: VideoSession) {
   session.attemptController?.abort();
   clearTimeout(session.firstFrameTimer);
   clearTimeout(session.disconnectedTimer);
-  await session.client?.close().catch(() => {});
+  await session.client?.close().catch(() => {}); // Teardown is best-effort; the client is dropped regardless.
   session.client = undefined;
   session.remote?.getTracks().forEach(track => track.stop());
   session.remote = undefined;
@@ -81,6 +84,7 @@ export function useLiveVideo({ costume, outfit }: MirrorContext, externalCamera?
   const mounted = useRef(true);
   const outfitKey = JSON.stringify(videoOutfitRequest(costume, outfit));
   const latestKey = useRef(outfitKey);
+  const keyChangedAt = useRef(0);
 
   const fail = useCallback((session: VideoSession, message: string) => {
     if (sessionRef.current !== session) return;
@@ -106,7 +110,7 @@ export function useLiveVideo({ costume, outfit }: MirrorContext, externalCamera?
     }, { once: true });
     if (!session.external) void navigator.mediaDevices.enumerateDevices().then(devices => {
       if (sessionRef.current === session) setCanSwitchCamera(devices.filter(device => device.kind === "videoinput").length > 1);
-    }).catch(() => {});
+    }).catch(() => {}); // Device listing is optional; the switch-camera button just stays hidden.
   }, [fail]);
 
   const switchCamera = useCallback(async () => {
@@ -157,6 +161,7 @@ export function useLiveVideo({ costume, outfit }: MirrorContext, externalCamera?
   const onFrame = useCallback(() => {
     const session = sessionRef.current;
     if (!session?.remote) return;
+    if (!session.decoded) recordMirrorTiming("first_frame", session.openedAt ?? session.startedAt, "video");
     session.decoded = true;
     setHasFrames(true);
     setRecovery(null);
@@ -176,6 +181,7 @@ export function useLiveVideo({ costume, outfit }: MirrorContext, externalCamera?
         if (sessionRef.current !== session || session.client !== client) return;
         if (key !== latestKey.current) continue;
         client.send(inputFor(reference));
+        recordMirrorTiming("provider_send", keyChangedAt.current, "video");
         // fal's control send has no garment-render acknowledgement. This tracks
         // the requested outfit, never proof that its pixels have appeared.
         session.appliedKey = key;
@@ -188,13 +194,14 @@ export function useLiveVideo({ costume, outfit }: MirrorContext, externalCamera?
   }, [fail]);
   useEffect(() => {
     latestKey.current = outfitKey;
+    keyChangedAt.current = performance.now();
     const timer = setTimeout(() => { if (sessionRef.current) void update(sessionRef.current); }, 120);
     return () => clearTimeout(timer);
   }, [outfitKey, update]);
 
   const start = useCallback(async () => {
     if (sessionRef.current) return;
-    const session: VideoSession = { controller: new AbortController(), updating: false, decoded: false, external: !!externalCamera, attempt: 0 };
+    const session: VideoSession = { controller: new AbortController(), updating: false, decoded: false, external: !!externalCamera, attempt: 0, startedAt: performance.now() };
     sessionRef.current = session;
     setError(null); setRecovery(null); setStream(null); setHasFrames(false); setCameraStream(null); setSentKey(null); setStatus("connecting");
     const current = () => sessionRef.current === session;
@@ -218,7 +225,7 @@ export function useLiveVideo({ costume, outfit }: MirrorContext, externalCamera?
         let rejectAttempt!: (reason: unknown) => void;
         const failure = new Promise<never>((_, reject) => { rejectAttempt = reject; });
         // Errors may arrive while reference/token requests are still pending.
-        void failure.catch(() => {});
+        void failure.catch(() => {}); // Only marks the rejection handled; the awaited attempt reports it.
         const cancel = () => rejectAttempt(session.controller.signal.reason);
         session.controller.signal.addEventListener("abort", cancel, { once: true });
         const active = () => current() && session.attempt === attempt;
@@ -238,6 +245,7 @@ export function useLiveVideo({ costume, outfit }: MirrorContext, externalCamera?
           // Recovery does not extend the room's duration or spending window.
           if (!session.timer && token.maxSessionSeconds !== null) session.timer = setTimeout(() => fail(session, "This mirror session has ended. Start again to keep trying pieces."), Math.min(token.maxSessionSeconds ?? 180, 180) * 1000);
           session.firstFrameTimer = setTimeout(() => rejectAttempt(new Error("The mirror did not return video in time.")), 45_000);
+          session.openedAt = performance.now();
           session.client = fal.realtime.open(lucyWithFailures(token.model, reason => { providerFailure = reason; }), {
             endpointId: token.model, input: inputFor(reference), localStream: session.camera,
             abortSignal: session.controller.signal, negotiationTimeoutMs: 30_000,
@@ -267,6 +275,7 @@ export function useLiveVideo({ costume, outfit }: MirrorContext, externalCamera?
             onError: error => { if (active()) rejectAttempt(error); },
             onState: state => { if (active() && state === "closed") rejectAttempt(new Error("The live video transport closed.")); },
           });
+          recordMirrorTiming("provider_connect", session.startedAt, "video");
           await Promise.race([session.client.ready, failure]);
           if (!current()) return;
           session.appliedKey = key;

@@ -35,7 +35,7 @@ describe("isBlockedDomain", () => {
     "https://www.lulus.com/x",
     "https://www.ebay.com/itm/1",
     "www.ebay.com/itm/1",
-      "https://www.etsy.com/listing/1/hat",
+    "https://www.etsy.com/listing/1/hat",
     "https://wildwest.example/products/hat",
     "https://hmm.com/x", // not hm.com
     "https://notamazon.com/x",
