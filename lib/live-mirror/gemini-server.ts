@@ -4,8 +4,7 @@ import type { MirrorOutfit } from "./types";
 import { outfitSnapshot } from "./voice-decisions";
 import { VoiceError } from "./voice-server";
 
-/** One place to change the Live model. gemini-3.8-live is the current default voice-agent model in the Live API docs. */
-export const GEMINI_LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || "gemini-3.8-live";
+export { GEMINI_LIVE_MODEL } from "@/lib/ai/models";
 export const GEMINI_VOICE_NAME = "Kore";
 
 export const geminiTools = [{
