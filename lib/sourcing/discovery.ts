@@ -1,11 +1,11 @@
-import { FirecrawlError, searchWeb, type SearchResult } from "../firecrawl/client";
+import { FirecrawlError, firecrawlHasBudget, searchWeb, type Priority, type SearchResult } from "../firecrawl/client";
 import { workQueue } from "./work-queue";
 import { SOURCING_DISCOVERY_MODEL } from "../ai/models";
 
 // Independent piece searches need not inherit Firecrawl's smaller browser-job limit.
 const backupSlot = workQueue(4);
 let primaryRetryAt = 0;
-type Options = { signal: AbortSignal; limit?: number; timeoutMs?: number; images?: boolean; highlights?: boolean; excludeDomains?: readonly string[]; log?: (kind: string, text: string) => void };
+type Options = { signal: AbortSignal; priority?: Priority; limit?: number; timeoutMs?: number; images?: boolean; highlights?: boolean; excludeDomains?: readonly string[]; log?: (kind: string, text: string) => void };
 
 export class DiscoveryUnavailable extends Error {
   constructor(message = "Live product search is temporarily unavailable. Please try the screenshot again.") { super(message); }
@@ -14,7 +14,8 @@ export class DiscoveryUnavailable extends Error {
 /** Fresh provider search only. A generated answer is never merchant evidence. */
 export async function discoverScreenshotWeb(query: string, options: Options): Promise<SearchResult[]> {
   options.signal.throwIfAborted();
-  if (Date.now() >= primaryRetryAt) {
+  // Over-budget or low-priority searches go straight to the backup instead of queueing for a 429.
+  if (Date.now() >= primaryRetryAt && firecrawlHasBudget(options.priority)) {
     try {
       const results = await searchWeb(query, { ...options, cache: false, limit: options.limit ?? 20 });
       if (results.length) return results;
@@ -22,7 +23,8 @@ export async function discoverScreenshotWeb(query: string, options: Options): Pr
     catch (error) {
       options.signal.throwIfAborted();
       // Only quota and auth failures pause the provider. A slow query falls back alone.
-      if (error instanceof FirecrawlError && [401, 403].includes(error.status)) primaryRetryAt = Date.now() + 60_000;
+      if (error instanceof FirecrawlError && error.overBudget) { /* Our own budget, not a provider pause. */ }
+      else if (error instanceof FirecrawlError && [401, 403].includes(error.status)) primaryRetryAt = Date.now() + 60_000;
       else if (error instanceof FirecrawlError && error.status === 429) primaryRetryAt = Date.now() + Math.max(30_000, error.retryAfterMs);
     }
   }

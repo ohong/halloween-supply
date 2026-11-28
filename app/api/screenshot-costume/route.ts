@@ -3,7 +3,7 @@ import { SCREENSHOT_VISION_MODEL as LUNA } from "@/lib/ai/models";
 import { decomposeScreenshot as decompose, labelSegments } from "@/lib/sourcing/screenshot-vision";
 import { analyze, applyLabels, visionMode, visionModel, type TraceEntry, type VisionPiece } from "@/lib/sourcing/vision-client";
 import { PreviewError } from "@/lib/ai/openai";
-import { screenshotSourcing, type SourcingLog as Log } from "@/lib/sourcing/screenshot";
+import { primaryPieces, screenshotSourcing, type SourcingLog as Log } from "@/lib/sourcing/screenshot";
 import { signSourcedItem } from "@/lib/custom-looks/item-proof";
 import { toCartItem } from "@/lib/custom-looks/source";
 import { guardProvider, UNAVAILABLE, type Release } from "@/lib/guard";
@@ -136,8 +136,9 @@ export async function POST(request: Request) {
         emit({ t: "look", ...look, segmentation, vision: seen.map(p => ({ crop: `data:image/jpeg;base64,${p.crop_b64}`, colors: p.colors.map(c => ({ name: c.name, hex: c.hex, frac: c.frac })),
           garmentTypes: p.garment_types.map(g => ({ phrase: g.phrase, score: g.score })), region: p.region, pattern: p.pattern, outline: p.outline, query: p.query })) });
         log("look", `Looking for ${look.pieces.map(piece => piece.name.toLowerCase()).join(", ")}`);
+        const primary = primaryPieces(look.pieces);
         const source = screenshotSourcing(signal, log, image);
-        const work = Promise.allSettled(look.pieces.map((piece, i) => source(piece, match => {
+        const work = Promise.allSettled(look.pieces.map((piece, i) => source(piece, primary.has(i), match => {
           if (signal.aborted) return;
           if (!match) { matched.delete(i); emit({ t: "miss", i }); return; }
           matched.add(i);

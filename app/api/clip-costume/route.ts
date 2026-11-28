@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { PreviewError } from "@/lib/ai/openai";
 import { analyzeClip, clipEnabled, clipModel, parseYouTubeId, type ClipSource } from "@/lib/sourcing/clip-vision";
-import { screenshotSourcing, type SourcingLog } from "@/lib/sourcing/screenshot";
+import { primaryPieces, screenshotSourcing, type SourcingLog } from "@/lib/sourcing/screenshot";
 import { toCartItem } from "@/lib/custom-looks/source";
 import { signSourcedItem } from "@/lib/custom-looks/item-proof";
 import { guardProvider, UNAVAILABLE, type Release } from "@/lib/guard";
@@ -113,8 +113,9 @@ export async function POST(request: Request) {
         log("look", `Clearest outfit view around ${Math.floor(bestFrameSeconds / 60)}:${String(Math.floor(bestFrameSeconds % 60)).padStart(2, "0")}.`);
         if (!input.image) log("look", "YouTube results are shop links. Upload a clip to compare product photos against your chosen frame.");
         timer = setTimeout(() => deadline.abort(new DOMException("Search budget reached", "TimeoutError")), SEARCH_MS);
+        const primary = primaryPieces(look.pieces);
         const source = screenshotSourcing(signal, log, input.image);
-        const work = Promise.allSettled(look.pieces.map((piece, i) => source(piece, match => {
+        const work = Promise.allSettled(look.pieces.map((piece, i) => source(piece, primary.has(i), match => {
           if (signal.aborted) return;
           if (!match) { matched.delete(i); emit({ t: "miss", i }); return; }
           matched.add(i); emit({ t: "candidate", i, match });
