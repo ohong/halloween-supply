@@ -1,4 +1,4 @@
-import { fetchProductPage, type SearchResult } from "../firecrawl/client";
+import { fetchProductPage, firecrawlHasBudget, type Priority, type SearchResult } from "../firecrawl/client";
 import { discoverScreenshotWeb } from "./discovery";
 import { htmlToText, parseProduct } from "../products/parse";
 import { readShopifyProduct, selectShopifyVariants, shopifySizes } from "../products/shopify";
@@ -149,17 +149,24 @@ const matchFor = (result: SearchResult, piece: ScreenshotPiece): ScreenshotMatch
   availability: "unknown", kind: LISTING.test(new URL(result.url).pathname) ? "browse" : "product", note: noteFor(piece),
 });
 
+const SLOT_RANK: Record<string, number> = { outer: 0, top: 0, bottom: 1, head: 2, feet: 3, accessory: 4 };
+/** Main garments search Firecrawl first; the rest start on the backup search so one screenshot never spends the minute. */
+export function primaryPieces(pieces: readonly { slot?: string }[], count = 3) {
+  return new Set(pieces.map((piece, i) => ({ i, rank: SLOT_RANK[piece.slot ?? ""] ?? 4 }))
+    .sort((a, b) => a.rank - b.rank || a.i - b.i).slice(0, count).map(piece => piece.i));
+}
+
 // A shop's cart currency is stable, so later screenshots skip this round trip. Failures are retried.
 const currencies = new Map<string, Promise<string | null>>();
 
 export function screenshotSourcing(signal: AbortSignal, log: SourcingLog, reference: Buffer | null) {
   const searches = new Map<string, Promise<SearchResult[]>>();
   let backupReported = false;
-  function search(query: string) {
+  function search(query: string, priority: Priority) {
     let pending = searches.get(query);
     if (!pending) {
       log("search", `“${query}”`);
-      pending = discoverScreenshotWeb(query, { signal, limit: 10, timeoutMs: 4_000,
+      pending = discoverScreenshotWeb(query, { signal, priority, limit: 10, timeoutMs: 4_000,
         excludeDomains: SEARCH_EXCLUDED, highlights: false, images: true,
         log: (kind, text) => { if (!backupReported) { backupReported = true; log(kind, text); } } });
       searches.set(query, pending);
@@ -171,7 +178,7 @@ export function screenshotSourcing(signal: AbortSignal, log: SourcingLog, refere
     if (!pending) {
       pending = fetch(`${origin}/cart.js?currency=USD`, { cache: "no-store", redirect: "error",
         signal: AbortSignal.any([readSignal, AbortSignal.timeout(2_000)]), headers: { Accept: "application/json" } })
-        .then(async response => response.ok ? (await response.json() as { currency?: string }).currency ?? null : null).catch(() => null);
+        .then(async response => response.ok ? (await response.json() as { currency?: string }).currency ?? null : null).catch(() => null); // Best-effort currency probe.
       currencies.set(origin, pending);
       void pending.then(value => { if (!value) currencies.delete(origin); });
     }
@@ -183,7 +190,7 @@ export function screenshotSourcing(signal: AbortSignal, log: SourcingLog, refere
     if (!url) return null;
     if (SHOPIFY.test(url.pathname)) {
       const pageCurrency = fetch(url, { cache: "no-store", redirect: "error", signal: AbortSignal.any([readSignal, AbortSignal.timeout(2_500)]) })
-        .then(async response => response.ok ? parseProduct((await response.text()).slice(0, 2_000_000), url.toString()).currency : null).catch(() => null);
+        .then(async response => response.ok ? parseProduct((await response.text()).slice(0, 2_000_000), url.toString()).currency : null).catch(() => null); // Best-effort currency probe.
       const [raw, money, declared] = await Promise.all([
         readShopifyProduct(url.toString(), false, { signal: readSignal, timeoutMs: 2_500 }), currency(url.origin, readSignal), pageCurrency,
       ]);
@@ -218,7 +225,11 @@ export function screenshotSourcing(signal: AbortSignal, log: SourcingLog, refere
         const facts = parseProduct(html, url.toString());
         if (!facts.title || !facts.priceCents || !facts.images.length) throw new Error("Rendered facts needed");
         page = { url: url.toString(), finalUrl: url.toString(), status: response.status, html };
-      } catch { page = await fetchProductPage(url.toString(), { cache: false, timeoutMs: 3_500, signal: readSignal }); }
+      } catch {
+        // Rendered facts are optional. Browser scrapes spend the shared budget, so only the reserve-free share is used.
+        if (!firecrawlHasBudget("low")) return null;
+        page = await fetchProductPage(url.toString(), { cache: false, timeoutMs: 3_500, signal: readSignal, priority: "low" });
+      }
       if (!publicUrl(page.finalUrl) || registrableDomain(page.finalUrl) !== registrableDomain(url.toString())) return null;
       const product = parseProduct(page.html, page.finalUrl);
       if (!product.title || !matchesScreenshotPiece(piece, product.title, product.description ?? product.title)) return null;
@@ -229,7 +240,7 @@ export function screenshotSourcing(signal: AbortSignal, log: SourcingLog, refere
       return { match: { ...matchFor(result, piece), title: product.title, url: page.finalUrl, merchant: registrableDomain(page.finalUrl)!,
         image, priceCents: product.currency ? product.priceCents : null, currency: product.currency, availability: product.availability, kind },
         sizes, cartReady: !!(kind === "product" && image && product.priceCents && product.priceCents > 0 && product.currency === "USD" && product.availability === "in_stock") };
-    } catch { return null; }
+    } catch { return null; /* An unreachable product page drops this candidate only. */ }
   }
   function shortlist(results: SearchResult[], piece: ScreenshotPiece) {
     const seen = new Set<string>();
@@ -243,15 +254,16 @@ export function screenshotSourcing(signal: AbortSignal, log: SourcingLog, refere
       return true;
     }).sort((a, b) => relevance(piece, b) - relevance(piece, a)).slice(0, 3);
   }
-  async function discover(piece: ScreenshotPiece, queries: string[], hints: boolean) {
-    for (const query of [...new Set(queries.filter(Boolean))]) {
+  /** Only a main piece's first query is high priority; alternates and retries take what the reserve leaves. */
+  async function discover(piece: ScreenshotPiece, queries: string[], hints: boolean, primary: boolean) {
+    for (const [i, query] of [...new Set(queries.filter(Boolean))].entries()) {
       signal.throwIfAborted();
       try {
-        const candidates = shortlist(await search(`${query} buy`), piece);
+        const candidates = shortlist(await search(`${query} buy`, primary && i === 0 ? "high" : "low"), piece);
         if (candidates.length) return candidates;
       } catch {
         signal.throwIfAborted();
-        log("search", `${piece.name}: live search is temporarily unavailable`);
+        log("search", hints ? `${piece.name}: checking saved finds…` : `${piece.name}: no live results right now`);
         break;
       }
     }
@@ -277,7 +289,7 @@ export function screenshotSourcing(signal: AbortSignal, log: SourcingLog, refere
     ({ title: match.title, url: match.url, image: match.image!, priceCents: match.priceCents!, merchant: match.merchant, sizes, why });
 
   /** Perceive → search → score → decide. Retries change one thing about the query; uncertain picks wait for the shopper. */
-  async function agent(piece: ScreenshotPiece, seen: VisionPiece, index: number, hooks: AgentHooks) {
+  async function agent(piece: ScreenshotPiece, seen: VisionPiece, index: number, hooks: AgentHooks, primary: boolean) {
     const tried = new Set<string>();
     let query = piece.query;
     let current = piece;
@@ -286,7 +298,7 @@ export function screenshotSourcing(signal: AbortSignal, log: SourcingLog, refere
     for (let attempt = 0; ; attempt++) {
       tried.add(query.toLowerCase());
       const t0 = performance.now();
-      const candidates = await discover(current, attempt ? [query] : [query, piece.alternate ?? ""], attempt === 0);
+      const candidates = await discover(current, attempt ? [query] : [query, piece.alternate ?? ""], attempt === 0, primary && attempt === 0);
       hooks.trace(index, "search", { attempt, query, candidates: candidates.length, ms: Math.round(performance.now() - t0) });
       if (candidates.length && !shown) { shown = true; hooks.onMatch(matchFor(candidates[0], current)); }
       const details: Details[] = candidates.length ? await readAll(candidates, current, best || attempt ? () => {} : hooks.onMatch) : [];
@@ -339,9 +351,9 @@ export function screenshotSourcing(signal: AbortSignal, log: SourcingLog, refere
     }
   }
 
-  return async (piece: ScreenshotPiece, onMatch: (match: ScreenshotMatch | null) => void, onOffer: (offer: ScreenshotProduct) => void, vision?: { seen: VisionPiece; index: number } & Omit<AgentHooks, "onMatch" | "onOffer">) => {
-    if (vision) return agent(piece, vision.seen, vision.index, { ...vision, onMatch, onOffer });
-    const candidates = await discover(piece, [piece.query, piece.alternate ?? ""], true);
+  return async (piece: ScreenshotPiece, primary: boolean, onMatch: (match: ScreenshotMatch | null) => void, onOffer: (offer: ScreenshotProduct) => void, vision?: { seen: VisionPiece; index: number } & Omit<AgentHooks, "onMatch" | "onOffer">) => {
+    if (vision) return agent(piece, vision.seen, vision.index, { ...vision, onMatch, onOffer }, primary);
+    const candidates = await discover(piece, [piece.query, piece.alternate ?? ""], true, primary);
     if (!candidates.length) return;
     onMatch(matchFor(candidates[0], piece));
     log("found", `${piece.name}: found a similar item at ${registrableDomain(candidates[0].url)}`);

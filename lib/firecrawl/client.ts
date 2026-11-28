@@ -6,6 +6,27 @@ const ENDPOINT = (process.env.FIRECRAWL_API_URL || "https://api.firecrawl.dev").
 // Search is an index lookup; only scrapes hold Firecrawl's small browser-job limit.
 const slots = { search: workQueue(8), scrape: workQueue(2) };
 let retryAt = 0;
+// The plan allows about 10–13 calls a minute across search and scrape. Low-priority work leaves a reserve
+// for main garments and checkout. Each server instance keeps its own window; Firecrawl's 429 still backstops it.
+const PER_MINUTE = Number(process.env.FIRECRAWL_REQUESTS_PER_MINUTE) || 10;
+const LOW_PRIORITY_RESERVE = Math.ceil(PER_MINUTE * 0.4);
+const spent: number[] = [];
+export type Priority = "high" | "low";
+
+function spend(priority: Priority, endpoint: string) {
+  const now = Date.now();
+  while (spent.length && spent[0] <= now - 60_000) spent.shift();
+  const allowed = PER_MINUTE - (priority === "low" ? LOW_PRIORITY_RESERVE : 0);
+  if (spent.length >= allowed) throw new FirecrawlError(429, spent[spent.length - allowed] + 60_000 - now, endpoint, true);
+  spent.push(now);
+}
+
+/** Whether a call at this priority would be sent now, so callers can route around Firecrawl without waiting. */
+export function firecrawlHasBudget(priority: Priority = "high") {
+  const now = Date.now();
+  if (now < retryAt) return false;
+  return PER_MINUTE - spent.filter(at => at > now - 60_000).length > (priority === "low" ? LOW_PRIORITY_RESERVE : 0);
+}
 
 export interface SearchResult {
   title: string;
@@ -21,20 +42,21 @@ export interface FetchedPage {
   html: string;
 }
 
-type RequestOptions = { cache?: boolean; timeoutMs?: number; signal?: AbortSignal };
+type RequestOptions = { cache?: boolean; timeoutMs?: number; signal?: AbortSignal; priority?: Priority };
 type SearchOptions = RequestOptions & { limit?: number; excludeDomains?: readonly string[]; retryAt?: number; highlights?: boolean; images?: boolean };
 
 export class FirecrawlError extends Error {
-  constructor(public status: number, public retryAfterMs: number, endpoint: string) {
-    super(`Firecrawl ${endpoint} failed (HTTP ${status}).`);
+  constructor(public status: number, public retryAfterMs: number, endpoint: string, public overBudget = false) {
+    super(overBudget ? `Firecrawl ${endpoint} skipped: per-minute budget spent.` : `Firecrawl ${endpoint} failed (HTTP ${status}).`);
   }
 }
 
-async function request<T>(endpoint: "search" | "scrape", body: object, timeoutMs: number, signal?: AbortSignal): Promise<T> {
+async function request<T>(endpoint: "search" | "scrape", body: object, timeoutMs: number, signal?: AbortSignal, priority: Priority = "high"): Promise<T> {
   const key = process.env.FIRECRAWL_API_KEY;
   if (!key) throw new Error("FIRECRAWL_API_KEY is not configured.");
   return slots[endpoint](signal, async () => {
     if (Date.now() < retryAt) throw new FirecrawlError(429, retryAt - Date.now(), endpoint);
+    spend(priority, endpoint);
     const response = await fetch(`${ENDPOINT}/${endpoint}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -67,7 +89,7 @@ export async function searchWeb(query: string, opts: SearchOptions = {}): Promis
   }
   if (opts.retryAt && Date.now() < opts.retryAt) throw new FirecrawlError(429, opts.retryAt - Date.now(), "search");
   const timeout = opts.timeoutMs ?? 25_000;
-  const data = await request<{ web?: SearchResult[]; images?: { title: string; url: string; imageUrl: string }[] }>("search", { ...body, timeout }, timeout, opts.signal);
+  const data = await request<{ web?: SearchResult[]; images?: { title: string; url: string; imageUrl: string }[] }>("search", { ...body, timeout }, timeout, opts.signal, opts.priority);
   if (!Array.isArray(data.web)) throw new Error("Firecrawl search returned an invalid result list.");
   const images = opts.images ? (data.images ?? []).filter(item => typeof item.title === "string" && typeof item.url === "string" && typeof item.imageUrl === "string").map(item => ({ title: item.title, url: item.url, image: item.imageUrl })) : [];
   const pageKey = (value: string) => { try { const url = new URL(value); return `${url.origin}${url.pathname}`; } catch { return value; } };
@@ -88,7 +110,7 @@ export async function fetchProductPage(url: string, opts: RequestOptions = {}): 
   const data = await request<{
     rawHtml?: string;
     metadata?: { url?: string; sourceURL?: string; statusCode?: number; error?: string };
-  }>("scrape", { url, formats: ["rawHtml"], onlyMainContent: false, maxAge: 0, timeout }, timeout, opts.signal);
+  }>("scrape", { url, formats: ["rawHtml"], onlyMainContent: false, maxAge: 0, timeout }, timeout, opts.signal, opts.priority);
   const status = data.metadata?.statusCode ?? 200;
   if (data.metadata?.error || status >= 400 || typeof data.rawHtml !== "string" || data.rawHtml.length < 500) {
     throw new Error("Firecrawl did not return a usable merchant page.");
