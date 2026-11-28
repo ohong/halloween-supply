@@ -6,6 +6,7 @@ import { getCostume } from "@/lib/catalog/queries";
 import type { MirrorCatalogContext, MirrorCatalogLook, MirrorCatalogMatch, MirrorCommand, MirrorOutfit, MirrorAction } from "./types";
 import { mixMirrorPieces } from "./mixed-outfit";
 import { COLORS, MATERIALS, PRICE_CEILINGS, STYLES, filterCandidates, matchTags, type CatalogFilters } from "./catalog-tags";
+import { catalogCategories, catalogFilterQuestions, type CatalogFilterAnswers, type CatalogFilterName } from "./catalog-filters";
 import { outfitSnapshot, type DecisionQuestion } from "./voice-decisions";
 import { voiceOpenAI, VoiceError } from "./voice-server";
 import type { CostumeView } from "@/lib/types";
@@ -63,7 +64,7 @@ const choiceQuestion = (name: string, instructions: string, choices: DecisionQue
 
 /** Stage A reads the request into filters; code narrows the inventory; Stage B picks from the small remainder. */
 export async function searchMirrorInventory(inventory: Awaited<ReturnType<typeof readMirrorInventory>>, costume: CostumeView, outfit: MirrorOutfit,
-  text: string, previous: MirrorCatalogContext | undefined, signal: AbortSignal): Promise<MirrorCommand> {
+  text: string, previous: MirrorCatalogContext | undefined, signal: AbortSignal, prefilled?: CatalogFilterAnswers): Promise<MirrorCommand> {
   if (!inventory.matches.length) throw new VoiceError(503, "The costume catalog is unavailable. Please try again.");
   if (active >= 4) throw new VoiceError(429, "Catalog search is busy. Please try again shortly.");
   const entries: Entry[] = inventory.matches.map((match, index) => ({ key: `m${index}`, match }));
@@ -73,37 +74,25 @@ export async function searchMirrorInventory(inventory: Awaited<ReturnType<typeof
     if (!entry) throw new VoiceError(409, "A previous search result changed. Search for that item again.");
     return entry;
   }) ?? [];
-  const categories = new Map<string, { pieceIds: Set<string>; names: Set<string> }>();
-  for (const look of inventory.looks) for (const piece of look.pieces) {
-    // Catalog rows spell the same category with different capitalization.
-    const name = piece.category.trim().toLowerCase();
-    const group = categories.get(name) ?? { pieceIds: new Set(), names: new Set() };
-    group.pieceIds.add(piece.id); group.names.add(piece.name); categories.set(name, group);
-  }
+  const categories = catalogCategories(inventory.looks);
   const pick = <T extends string>(value: string | undefined, allowed: readonly T[]) => allowed.find(item => item === value);
   active++;
   try {
     const previousList = previousEntries.map(({ match }, index) => `#${index + 1} ${match.option.product.title} (${match.costumeName} / ${match.pieceName})`);
-    const filterAnswers = await decide(decisionInput(text, { currentOutfit: outfitSnapshot(costume, outfit), previousQuery: previous?.query, previousResults: previousList }), [
-      choiceQuestion("intent", "What does the LATEST request want? show: find, list or browse products. add: add, use, swap or borrow a product into the CURRENT outfit, including 'try the second one' or 'use those boots'. switch: explicitly switch to a WHOLE different costume. explain: a question needing prose, such as comparing products, materials, sizes, merchants or stock details.", [
-        { value: "show", description: "Find, list or browse products." }, { value: "add", description: "Put a product into the current outfit." },
-        { value: "switch", description: "Switch to a whole different costume." }, { value: "explain", description: "Answer a question about products." }]),
-      choiceQuestion("category", "Which product category does the latest request ask for? Choose any if none is named or it spans several.", [{ value: "any" }, ...[...categories].map(([value, group]) => ({ value, description: short([...group.names].slice(0, 4).join(", "), 100) }))]),
-      choiceQuestion("color", "Which color does the latest request ask for? Choose any if none is named.", [{ value: "any" }, ...COLORS.map(value => ({ value }))]),
-      choiceQuestion("material", "Which material does the latest request ask for? Choose any if none is named.", [{ value: "any" }, ...MATERIALS.map(value => ({ value }))]),
-      choiceQuestion("style", "Which style or vibe does the latest request ask for? Choose any if none is named.", [{ value: "any" }, ...STYLES.map(value => ({ value }))]),
-      choiceQuestion("max_price", "What maximum price does the latest request state for a product? Choose the largest ceiling that does not exceed the stated limit. Choose any when no per-product limit is stated; a total outfit budget is not a product limit.", [{ value: "any" }, ...PRICE_CEILINGS.map(value => ({ value: String(value), description: `Up to $${value}` }))]),
-      choiceQuestion("scope", "Where should results come from? other_costumes when the request says other, different or another costume; this_costume when it says only this look; otherwise any.", [
-        { value: "any" }, { value: "other_costumes", description: "Exclude the current costume." }, { value: "this_costume", description: "Only the current costume." }]),
-    ], signal);
-    const intent = pick(filterAnswers("intent"), ["show", "add", "switch", "explain"] as const) ?? "show";
-    const category = filterAnswers("category");
-    const ceiling = Number(filterAnswers("max_price"));
+    const filterStarted = performance.now();
+    // The voice and command Decisions calls already answer the filter questions; ask again only when they did not.
+    const answered = prefilled?.catalog_intent ? prefilled : null;
+    const filterAnswer = answered ? (name: CatalogFilterName) => answered[name]
+      : await decide(decisionInput(text, { currentOutfit: outfitSnapshot(costume, outfit), previousQuery: previous?.query, previousResults: previousList }), catalogFilterQuestions(inventory.looks), signal);
+    const filterMs = Math.round(performance.now() - filterStarted);
+    const intent = pick(filterAnswer("catalog_intent"), ["show", "add", "switch", "explain"] as const) ?? "show";
+    const category = filterAnswer("catalog_category");
+    const ceiling = Number(filterAnswer("catalog_max_price"));
     const filters: CatalogFilters = {
       pieceIds: category && category !== "any" ? categories.get(category)?.pieceIds : undefined,
-      color: pick(filterAnswers("color"), COLORS), material: pick(filterAnswers("material"), MATERIALS), style: pick(filterAnswers("style"), STYLES),
+      color: pick(filterAnswer("catalog_color"), COLORS), material: pick(filterAnswer("catalog_material"), MATERIALS), style: pick(filterAnswer("catalog_style"), STYLES),
       maxPriceDollars: PRICE_CEILINGS.some(value => value === ceiling) ? ceiling : undefined,
-      scope: pick(filterAnswers("scope"), ["other_costumes", "this_costume"] as const), query: text,
+      scope: pick(filterAnswer("catalog_scope"), ["other_costumes", "this_costume"] as const), query: text,
     };
     let filtered = filterCandidates(inventory.matches, filters, costume.costume.slug);
     // A misread category would hide every product, so an empty category match falls back to all categories.
@@ -210,6 +199,7 @@ export async function searchMirrorInventory(inventory: Awaited<ReturnType<typeof
         actions = mixes;
       }
     } catch (error) { editError = error instanceof Error ? error.message : "That combination could not be applied."; }
+    console.info("[mirror-catalog]", JSON.stringify({ intent, prefilled: Boolean(answered), candidates: candidates.length, filterMs, selectMs: Math.round(performance.now() - filterStarted) - filterMs }));
     return {
       actions: editError ? [] : actions.length ? actions : tried && tried.option.product.availability !== "out_of_stock" ? [{ type: "try_look", costumeSlug: tried.costumeSlug, selection: { [tried.pieceId]: tried.productId } }] : [],
       message: editError || (tried?.option.product.availability === "out_of_stock" ? "That product is marked out of stock. Choose another search result." : message),

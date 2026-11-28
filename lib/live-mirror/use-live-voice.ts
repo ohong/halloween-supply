@@ -5,6 +5,7 @@ import type { CostumeView } from "@/lib/types";
 import type { MirrorCatalogContext, MirrorCatalogLook, MirrorCommand, MirrorOutfit, MirrorStatus, VisualFeedbackMode } from "./types";
 import { commandFromAnswers, mergeCatalogCommand, focusQuestion, needsBudget, needsCatalog, needsPreview, requestedVisualFeedback, outfitQuestions, outfitSnapshot, type DecisionAnswer } from "./voice-decisions";
 import { readMirrorResponse } from "./read-response";
+import { catalogFilterAnswers, type CatalogFilterAnswers } from "./catalog-filters";
 
 export type VoiceActivity = "listening" | "thinking" | "speaking";
 
@@ -48,7 +49,7 @@ type Session = {
   transcript: { user: string; assistant: string; lastInputEnd: number; lastOutputEnd: number; turns: Record<"user" | "assistant", string> };
 };
 
-export async function sendMirrorCommand(input: { costumeSlug: string; outfit: MirrorOutfit; text: string; budgetOnly?: boolean; catalogOnly?: boolean; previewOnly?: boolean; catalogContext?: MirrorCatalogContext }, signal?: AbortSignal): Promise<MirrorCommand> {
+export async function sendMirrorCommand(input: { costumeSlug: string; outfit: MirrorOutfit; text: string; budgetOnly?: boolean; catalogOnly?: boolean; previewOnly?: boolean; catalogContext?: MirrorCatalogContext; filters?: CatalogFilterAnswers }, signal?: AbortSignal): Promise<MirrorCommand> {
   const response = await fetch("/api/live-mirror/command", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input), signal,
   });
@@ -339,6 +340,7 @@ export function useLiveVoice(options: VoiceOptions) {
         finishDecision(delegationId);
         syncOutfit(session, { delegationId, content: "The shopper changed the outfit manually while that request was processing. The older voice change was not applied. Ask whether they still want it." }); return;
       }
+      const decidedAt = performance.now();
       let command = commandFromAnswers(answers, latest.current.costume, latest.current.outfit, session.catalog);
       const visualMode = requestedVisualFeedback(answers);
       try {
@@ -361,6 +363,7 @@ export function useLiveVoice(options: VoiceOptions) {
           // Apply the Decisions answer now; only a preview edit may still replace its selections.
           const applied = !wantPreview && command.actions.length ? command.actions.length : 0;
           if (applied) await latest.current.onCommand(command);
+          console.info("[mirror-voice]", { applied, appliedMs: Math.round(performance.now() - decidedAt), followUp: [wantPreview && "preview", wantCatalog && "catalog", wantBudget && "budget"].filter(Boolean) });
           if (wantPreview || wantCatalog || wantBudget) {
             if (applied) await new Promise(resolve => setTimeout(resolve, 80));
             if (!current() || session.latestDelegation !== delegationId) return;
@@ -370,7 +373,7 @@ export function useLiveVoice(options: VoiceOptions) {
             const base = { costumeSlug: latest.current.costume.costume.slug, outfit: latest.current.outfit, text: session.transcript.user || delegated?.text || "" };
             const [preview, found, extra] = await Promise.all([
               wantPreview ? sendMirrorCommand({ ...base, previewOnly: true }, session.controller.signal) : null,
-              wantCatalog ? sendMirrorCommand({ ...base, catalogOnly: true, catalogContext: latest.current.catalogContext }, session.controller.signal) : null,
+              wantCatalog ? sendMirrorCommand({ ...base, catalogOnly: true, catalogContext: latest.current.catalogContext, filters: catalogFilterAnswers(answers) }, session.controller.signal) : null,
               wantBudget ? sendMirrorCommand({ ...base, budgetOnly: true }, session.controller.signal) : null,
             ]);
             if (!current() || session.latestDelegation !== delegationId) return;
@@ -383,6 +386,7 @@ export function useLiveVoice(options: VoiceOptions) {
             // Actions applied above come first in the merged command; send only the rest.
             const rest = { ...command, actions: command.actions.slice(applied) };
             if (rest.actions.length || rest.catalogResults || rest.message) await latest.current.onCommand(rest);
+            console.info("[mirror-voice]", { followUpMs: Math.round(performance.now() - decidedAt) });
           } else if (!applied && command.message) await latest.current.onCommand(command);
         } else if (command.actions.length || command.catalogResults || command.message) await latest.current.onCommand(command);
         // Report after React re-renders, so the context carries the applied outfit.

@@ -245,6 +245,30 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
     void startVideo();
   }, [consent, availability?.videoAvailable, startVideo]);
 
+  const pendingLooks = useRef(new Map<string, Promise<CostumeView>>());
+  const loadLook = useCallback((slug: string, fresh = false) => {
+    const cached = fresh ? undefined : lookCache.current.get(slug);
+    if (cached) return Promise.resolve(cached);
+    const inflight = fresh ? undefined : pendingLooks.current.get(slug);
+    if (inflight) return inflight;
+    const request = fetch(`/api/live-mirror/catalog?slug=${encodeURIComponent(slug)}`).then(async response => {
+      if (!response.ok) throw new Error("This costume could not load. Please try again.");
+      const view = await response.json() as CostumeView;
+      if (view.costume.slug !== slug || !view.pieces.length) throw new Error("This costume is unavailable.");
+      lookCache.current.set(slug, view);
+      return view;
+    }).finally(() => { if (pendingLooks.current.get(slug) === request) pendingLooks.current.delete(slug); });
+    if (!fresh) pendingLooks.current.set(slug, request);
+    return request;
+  }, []);
+
+  // Warm the neighbours so "next costume" by voice or arrow skips the network round trip.
+  useEffect(() => {
+    const index = catalogLooks.findIndex(look => look.slug === costume.costume.slug);
+    if (index < 0 || catalogLooks.length < 2) return;
+    for (const offset of [1, -1]) void loadLook(catalogLooks[(index + offset + catalogLooks.length) % catalogLooks.length].slug).catch(() => {});
+  }, [catalogLooks, costume.costume.slug, loadLook]);
+
   const switchLook = useCallback(async (slug: string, selection?: Record<string, string>) => {
     if (!slug) return;
     lookRequest.current?.abort();
@@ -256,14 +280,7 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
     revisionRef.current++;
     setSwitchingLook(true);
     try {
-      let next = selection ? undefined : lookCache.current.get(slug);
-      if (!next) {
-        const response = await fetch(`/api/live-mirror/catalog?slug=${encodeURIComponent(slug)}`, { signal: controller.signal });
-        if (!response.ok) throw new Error("This costume could not load. Please try again.");
-        next = await response.json() as CostumeView;
-        if (next.costume.slug !== slug || !next.pieces.length) throw new Error("This costume is unavailable.");
-        lookCache.current.set(slug, next);
-      }
+      const next = await loadLook(slug, Boolean(selection));
       if (controller.signal.aborted) return;
       if (selection && Object.entries(selection).some(([pieceId, productId]) => !next.pieces.some(view => view.piece.id === pieceId && view.options.some(option => option.product.id === productId && option.product.availability !== "out_of_stock")))) {
         throw new Error("That search result changed. Search for the item again.");
@@ -285,7 +302,7 @@ function MirrorRoom({ costume: initialCostume, initialOutfit, onApply, onClose }
     } finally {
       if (lookRequest.current === controller) { lookRequest.current = null; setSwitchingLook(false); }
     }
-  }, [initialCostume.costume.slug, initialOutfit]);
+  }, [initialCostume.costume.slug, initialOutfit, loadLook]);
 
   const cycleLook = (direction: number) => {
     const index = catalogLooks.findIndex(look => look.slug === costume.costume.slug);
