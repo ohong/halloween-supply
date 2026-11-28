@@ -7,7 +7,6 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
-  serverExternalPackages: ["falkordb"],
   partialPrefetching: true,
   outputFileTracingIncludes: {
     "/api/try-on": ["./public/costumes/**", "./public/products/**"],
