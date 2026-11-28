@@ -1,8 +1,10 @@
-// Shared catalog types. Every module (graph, pipeline, storefront, assistant,
+// Shared catalog types. Every module (catalog, pipeline, storefront, assistant,
 // checkout) builds against these. Change them only through the lead.
 
 /** Prices are always integer US cents. */
 export type Cents = number;
+/** Relative price within one piece's three merchant options. */
+export type PriceTier = "$" | "$$" | "$$$";
 
 export type CostumeStatus = "live" | "coming_soon";
 
@@ -25,7 +27,7 @@ export interface Piece {
   name: string;
   category: string;
   required: boolean;
-  /** Display order within the costume (NEEDS.order). */
+  /** Display order within the costume (ascending). */
   order: number;
   styleNotes: string;
   queries: string[];
@@ -45,7 +47,7 @@ export interface Neighborhood {
   region: string | null;
 }
 
-export type MerchantKind = "etsy" | "vintage" | "secondhand" | "pawn" | "dtc" | "boutique";
+export type MerchantKind = "etsy" | "vintage" | "secondhand" | "pawn" | "dtc" | "boutique" | "retail" | "marketplace";
 
 export interface Merchant {
   /** e.g. "etsy-desertsonvintage" or a domain slug "bootbarn-sf". */
@@ -77,6 +79,10 @@ export interface Product {
   currency: "USD";
   /** Primary display image: a path under /public/products/ when processed, else a remote URL. */
   image: string;
+  /** Reviewed transparent product silhouette used by the selectable flat-lay. */
+  cutout?: string;
+  /** Local copy of the actual merchant photograph, distinct from generated cutouts. */
+  merchantImage?: string;
   /** Remote source images as found on the merchant page. */
   sourceImages: string[];
   availability: Availability;
@@ -88,9 +94,11 @@ export interface Product {
   description: string;
   /** ISO timestamp of the last time price/stock was confirmed. */
   checkedAt: string;
+  /** Original research evidence, retained when routine price checks update checkedAt. */
+  sourcing?: { method: "built-in-web"; checkedAt: string; url: string; notes: string };
 }
 
-/** One (:Piece)-[:MATCHED_BY {rank, reason}]->(:Product) edge. rank 0 = default pick. */
+/** One piece-to-product match. Rank 0 is the default pick. */
 export interface Match {
   productId: string;
   rank: number;
@@ -108,18 +116,19 @@ export interface PickPathStep {
   label: string;
 }
 
-/** The graph path behind "why this pick". */
+/** The catalog evidence behind "why this pick". */
 export interface PickReason {
   productId: string;
   pieceId: string;
   rank: number;
-  /** The ranker's written reason (MATCHED_BY.reason). */
+  /** The ranker's written reason for the match. */
   reason: string;
   path: PickPathStep[];
   /** True when the merchant is in the Bay Area region (support-local badge). */
   isLocal: boolean;
   /** True when this is the cheapest of the piece's matches. */
   isCheapest: boolean;
+  priceTier: PriceTier;
 }
 
 /** Everything about one costume, as written by the pipeline and loaded by the seed. */
@@ -135,6 +144,8 @@ export interface CostumeSnapshot {
     method: "pipeline" | "manual-research";
     generatedAt: string;
     notes?: string;
+    priceTiers?: boolean;
+    heroImageKind?: "generated-reference";
   };
 }
 
@@ -164,6 +175,24 @@ export interface SharedMerchant {
   productIds: string[];
 }
 
+/** Filters shared by the catalog, snapshot, and assistant catalog queries. */
+export interface AlternativeFilters {
+  localOnly?: boolean;
+  /** Inclusive limit in integer US cents. */
+  maxPriceCents?: Cents;
+  costumeSlug?: string;
+}
+
+/** Server catalog contract. Implementations return checked merchant products only. */
+export interface Catalog {
+  getCostume(slug: string): Promise<CostumeView | null>;
+  getAlternatives(pieceId: string, filters?: AlternativeFilters): Promise<ProductOption[]>;
+  getMerchantCatalog(merchantId: string, costumeSlug: string): Promise<ProductOption[]>;
+  getFewestShops(productIds: string[]): Promise<SharedMerchant[]>;
+  getPickPath(productId: string, pieceId: string): Promise<PickReason | null>;
+  getProductOption(productId: string, pieceId: string): Promise<ProductOption | null>;
+}
+
 export interface CartItem {
   /** One cart line per piece; adding another product for the same piece replaces it. */
   pieceId: string;
@@ -176,6 +205,8 @@ export interface CartItem {
   merchantId: string;
   merchantName: string;
   priceCents: Cents;
+  /** Current merchant labels for this product. Empty means no sized choice is confirmed. */
+  availableSizes: string[];
   /** Set by the assistant's recordSizes tool. null = not given yet. */
   size: string | null;
 }

@@ -1,0 +1,33 @@
+.try-on { margin-top: 20px; display: grid; gap: 12px; }
+.try-on-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.try-on-stage { position: relative; width: 100%; aspect-ratio: 2 / 3; max-height: 72svh; margin: 0; overflow: hidden; border-radius: 6px; background: var(--grey); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.try-on-stage > img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.try-on-empty { display: grid; place-items: center; align-content: center; gap: 14px; padding: 0; border: 1.5px dashed var(--line); cursor: pointer; color: var(--ink); }
+.try-on-empty .try-on-ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .12; filter: grayscale(1); }
+.try-on-cta { position: relative; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--ink); color: #fff; box-shadow: 0 0 0 0 rgba(17,17,17,.35); animation: try-on-pulse 2.2s ease-out infinite; }
+.try-on-title { position: relative; font-size: 15px; font-weight: 400; }
+.try-on-empty:disabled .try-on-cta { opacity: .5; animation: none; }
+@keyframes try-on-pulse { 0% { box-shadow: 0 0 0 0 rgba(17,17,17,.35); } 70%, 100% { box-shadow: 0 0 0 18px rgba(17,17,17,0); } }
+.try-on-stage.is-busy::after { content: ""; position: absolute; left: 0; right: 0; height: 30%; top: -30%; background: linear-gradient(to bottom, transparent, rgba(255,255,255,.55), transparent); animation: try-on-scan 2s ease-in-out infinite; }
+@keyframes try-on-scan { to { top: 100%; } }
+.try-on-progress { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.6); overflow: hidden; z-index: 1; }
+/* Previews take ~10-12s: reach ~85% by 12s, then crawl toward 95% so slow runs still look alive. */
+.try-on-progress span { display: block; height: 100%; background: var(--ink); transform-origin: left; animation: try-on-fill 40s linear forwards; }
+.try-on-progress.is-done span { animation: try-on-fill 40s linear forwards, try-on-done .3s ease-out forwards; }
+@keyframes try-on-fill { 0% { transform: scaleX(.03); animation-timing-function: cubic-bezier(.3,.5,.5,1); } 30% { transform: scaleX(.85); animation-timing-function: cubic-bezier(.2,.6,.4,1); } 100% { transform: scaleX(.95); } }
+@keyframes try-on-done { to { transform: scaleX(1); } }
+.try-on-badge { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 11px; background: var(--ink); color: #fff; font-size: 11px; }
+.try-on-badge.is-on { background: #fff; color: var(--ink); }
+.try-on-close { position: absolute; right: 10px; top: 10px; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,255,255,.9); color: var(--ink); }
+.try-on-actions { display: flex; gap: 10px; }
+.try-on-primary { flex: 1; min-height: 52px; font-size: 15px; }
+.try-on-photo-actions > .btn { flex: 1; min-width: 0; min-height: 48px; }
+.try-on .btn, .try-on-option .btn { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color var(--t), color var(--t), border-color var(--t); }
+.try-on .btn:active:not(:disabled), .try-on-option .btn:active:not(:disabled) { opacity: 1; transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { .try-on .btn:active:not(:disabled), .try-on-option .btn:active:not(:disabled) { transform: none; opacity: .75; } }
+.try-on-error { padding: 12px; border-radius: 4px; background: #f9eee8; font-size: 13px; line-height: 1.5; color: #8a351a; }
+.try-on-fine { font-size: 11px; line-height: 1.5; color: var(--mid); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .try-on-cta, .try-on-stage.is-busy::after, .try-on-progress span { animation: none; } }
+.try-on-icon { flex: 0 0 52px; min-height: 52px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.phone-capture { display: grid; gap: 16px; max-width: 420px; margin: 0 auto; padding: 48px 16px; text-align: center; }
+.phone-capture h1 { font-size: 24px; font-weight: 400; }

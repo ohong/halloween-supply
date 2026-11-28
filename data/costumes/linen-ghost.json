@@ -1,0 +1,990 @@
+{
+  "costume": {
+    "slug": "linen-ghost",
+    "name": "Linen Ghost",
+    "description": "An off-white linen drape over a light base outfit, finished with brown lace-up boots.",
+    "image": "/products/linen-ghost-flatlay.jpg",
+    "alt": "Linen Ghost: off-white linen sheet to drape, comfortable light base top, comfortable light base pants, brown leather lace-up boots, optional shawl pin or drape fastener, arranged on pale grey.",
+    "status": "live"
+  },
+  "pieces": [
+    {
+      "id": "ghost-linen-drape",
+      "name": "Off-white linen sheet to drape",
+      "category": "Fabric",
+      "required": true,
+      "order": 1,
+      "styleNotes": "A large, loose-woven off-white linen sheet with a slightly rumpled, aged texture that drapes in soft folds to the ankle. Vintage flax or stonewashed linen gives a classic, spooky storybook ghost look.",
+      "queries": [
+        "vintage off-white linen bed sheet flax Etsy",
+        "handmade stonewashed natural linen flat sheet king size ivory",
+        "antique European hemp linen sheet cream undyed"
+      ],
+      "sizeKind": "one_size",
+      "matches": [
+        {
+          "productId": "p-70b91ecda7",
+          "rank": 0,
+          "reason": "Natural undyed unbleached flax linen. Twin measures 72 x 102 inches; selected Twin is $105.60. Other sheet sizes cost more. Real linen sheet requires DIY draping and openings."
+        },
+        {
+          "productId": "p-734febc080",
+          "rank": 1,
+          "reason": "100% stonewashed linen; white rather than cream. Current variant feed confirms White Queen in stock at $64.99. Larger white sizes are not available. Requires DIY draping and openings."
+        },
+        {
+          "productId": "p-ade84082ca",
+          "rank": 2,
+          "reason": "Off-white, heavyweight homespun-textured 100% flax linen. Selected twin is $202; larger sizes cost more."
+        }
+      ]
+    },
+    {
+      "id": "ghost-light-top",
+      "name": "Comfortable light base top",
+      "category": "Tops",
+      "required": true,
+      "order": 2,
+      "styleNotes": "A lightweight, breathable cotton or linen tee or long-sleeve in white or cream, worn underneath the sheet. Keep it slim and plain so it doesn't bulk up the drape.",
+      "queries": [
+        "handmade organic cotton long sleeve tee cream lightweight",
+        "vintage 90s plain white cotton t-shirt single stitch",
+        "small brand linen blend crew neck top off-white"
+      ],
+      "sizeKind": "apparel",
+      "matches": [
+        {
+          "productId": "p-883971c192",
+          "rank": 0,
+          "reason": "Undyed natural, 4.3 oz organic cotton jersey; plain slim base layer. USA-grown cotton, sewn in Bay Area, per merchant."
+        },
+        {
+          "productId": "p-5976418d90",
+          "rank": 1,
+          "reason": "Plain natural 100% US cotton crew tee. Current merchant feed lists $3.56 for S–XL; 2XL costs $4.80 and 3XL–5XL cost $5.45. Built-in web result had an older $2.88 price; live variant feed takes precedence. One shirt, no minimum pack shown."
+        },
+        {
+          "productId": "p-8e381289e9",
+          "rank": 2,
+          "reason": "Off-white 100% cotton, 6.5 oz garment-dyed unisex crew. More substantial than the brief’s lightweight tee, but color and plain cut fit. Exact selected-variant JSON verified for XS–2XL at $26; 3XL in stock at $28. Shopify .js returns only first 250 variants, omitting Off White, so selected-page variant JSON is the stock evidence."
+        }
+      ]
+    },
+    {
+      "id": "ghost-base-pants",
+      "name": "Comfortable light base pants",
+      "category": "Bottoms",
+      "required": true,
+      "order": 3,
+      "styleNotes": "Light, relaxed pants in cream, white or pale grey cotton or linen that stay hidden beneath the sheet. A drawstring waist keeps them comfortable all night.",
+      "queries": [
+        "handmade linen drawstring pants natural off-white",
+        "vintage cotton drawstring trousers cream lightweight",
+        "small brand organic cotton lounge pants ecru"
+      ],
+      "sizeKind": "pants",
+      "matches": [
+        {
+          "productId": "p-1192c69a2d",
+          "rank": 0,
+          "reason": "White 100% linen with drawstring waist. Merchant feed marks XS through XL available at $138."
+        },
+        {
+          "productId": "p-6c68216fba",
+          "rank": 1,
+          "reason": "White 100% European flax linen, relaxed fit and elastic waist, women’s sizing. Exact JSON-LD variants show XS, L, XL in stock; S and M are sold out. Selected L is $42. Useful hidden layer; lower price does not imply lower linen content."
+        },
+        {
+          "productId": "p-41e32b9102",
+          "rank": 2,
+          "reason": "Undyed natural organic cotton jersey, straight leg and elastic waistband. No drawstring. Hidden base layer; an upgrade here does not change the visible costume much."
+        }
+      ]
+    },
+    {
+      "id": "brown-lace-up-boots",
+      "name": "Brown leather lace-up boots",
+      "category": "Footwear",
+      "required": true,
+      "order": 4,
+      "styleNotes": "Worn, brown leather lace-up boots with a rounded toe and a low stacked heel, in a vintage work or Victorian style. Scuffed, patinated leather adds to the haunted look peeking out from under the hem.",
+      "queries": [
+        "vintage brown leather lace-up boots women's Victorian style",
+        "handmade brown leather lace up ankle boots Etsy",
+        "vintage men's brown leather work boots lace-up distressed"
+      ],
+      "sizeKind": "shoe",
+      "matches": [
+        {
+          "productId": "p-e7257a048c",
+          "rank": 0,
+          "reason": "Saddle tan vegetable-tanned leather plain-toe lace-up. Leather construction and patina potential are merchant facts; higher price does not prove a better costume match. Standard D width listed here."
+        },
+        {
+          "productId": "p-3b0a976509",
+          "rank": 1,
+          "reason": "Live direct merchant HTML confirms Brown CH style 85088-215, $89.95, and sizes 7–14 displayed In Stock. Genuine crazy-horse/tumbled leather PLUS man-made upper, not full leather. Brown lace-up rounded plain toe suits hem reveal; lug wedge sole is more modern than Victorian. Medium and wide offered; width-specific availability must be selected before purchase. Built-in web fetch redirect was unreliable; direct merchant HTML was successfully read."
+        },
+        {
+          "productId": "p-d17b6f67bc",
+          "rank": 2,
+          "reason": "Brown leather lace-up cap-toe, low heel, studded sole. New boots; do not describe as vintage or already scuffed. Selected standard width, all listed sizes available at $199."
+        }
+      ]
+    },
+    {
+      "id": "ghost-drape-fastener",
+      "name": "Optional shawl pin or drape fastener",
+      "category": "Accessories",
+      "required": false,
+      "order": 5,
+      "styleNotes": "A small antique-style brass or pewter shawl pin, brooch or kilt pin that secures the sheet at the shoulder or chin without showing much. A tarnished vintage finish suits the ghostly theme.",
+      "queries": [
+        "vintage brass shawl pin brooch antique",
+        "handmade pewter cloak pin fastener Etsy",
+        "antique silver kilt pin large safety pin brooch"
+      ],
+      "sizeKind": "one_size",
+      "matches": [
+        {
+          "productId": "p-e918d81b72",
+          "rank": 0,
+          "reason": "White-brass Jul Designs round shawl pin, 2-inch ring and 4-inch stick. Metal supports antique look; merchant does not call it pewter."
+        },
+        {
+          "productId": "p-486eadad95",
+          "rank": 1,
+          "reason": "Single 3-inch silver-tone nickel kilt pin, $0.99; direct merchant variant feed marks available. Practical discreet fastener; not antique brass or pewter. Pins can leave holes in linen."
+        },
+        {
+          "productId": "p-348ad9a230",
+          "rank": 2,
+          "reason": "Antique-brass kilt pin, 3 x 3/4 inches, specifically sold for shawls and kilts. Current Shopify variant marks available at $22. No functional claim that it holds better than the $0.99 pin."
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": "p-734febc080",
+      "title": "Linen Flat Sheet - Basic Style — White / Queen",
+      "url": "https://www.simpleopulence.com/products/linen-flat-sheet-basic-style?variant=42899685540064",
+      "priceCents": 6499,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-734febc080.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0641/8432/0224/files/A47A3336.jpg?v=1718270829"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "Queen(90\"x102\")"
+      ],
+      "merchantId": "simpleopulence-com",
+      "tagSlugs": [],
+      "description": "100% stonewashed linen; white rather than cream. Current variant feed confirms White Queen in stock at $64.99. Larger white sizes are not available. Requires DIY draping and openings.",
+      "checkedAt": "2026-10-25T07:02:46.718Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:02:46.718Z",
+        "url": "https://www.simpleopulence.com/products/linen-flat-sheet-basic-style.js",
+        "notes": "100% stonewashed linen; white rather than cream. Current variant feed confirms White Queen in stock at $64.99. Larger white sizes are not available. Requires DIY draping and openings."
+      },
+      "merchantImage": "/products/price-tiers/p-734febc080.webp"
+    },
+    {
+      "id": "p-70b91ecda7",
+      "title": "Bed Linen Flat Sheet Natural Undyed",
+      "url": "https://linen-shed.com/products/bed-linen-flat-sheet-natural-undyed?variant=647362221",
+      "priceCents": 10560,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-70b91ecda7.webp",
+      "cutout": "/products/p-70b91ecda7-cutout.png",
+      "merchantImage": "/products/price-tiers/p-70b91ecda7.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0407/1833/files/LSNaturalflatsheet.png?v=1702362099"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "USA Twin W.72\"xL.102\" / 183 x 260 cm"
+      ],
+      "merchantId": "linen-shed-com",
+      "tagSlugs": [
+        "linen",
+        "flax",
+        "undyed",
+        "vintage-washed",
+        "french-linen"
+      ],
+      "description": "Natural undyed unbleached flax linen. Twin measures 72 x 102 inches; selected Twin is $105.60. Other sheet sizes cost more. Real linen sheet requires DIY draping and openings.",
+      "checkedAt": "2026-10-25T07:02:46.718Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:02:46.718Z",
+        "url": "https://linen-shed.com/products/bed-linen-flat-sheet-natural-undyed.js",
+        "notes": "Natural undyed unbleached flax linen. Twin measures 72 x 102 inches; selected Twin is $105.60. Other sheet sizes cost more. Real linen sheet requires DIY draping and openings."
+      }
+    },
+    {
+      "id": "p-ade84082ca",
+      "title": "Orkney Linen Flat Sheet — off-white",
+      "url": "https://roughlinen.com/products/orkney-linen-flat-sheet?variant=41055310413921",
+      "priceCents": 20200,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-ade84082ca.webp",
+      "cutout": "/products/p-ade84082ca-cutout.png",
+      "merchantImage": "/products/price-tiers/p-ade84082ca.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/1084/5358/products/orkney_off_white_fitted_and_flat_sheets.jpg?v=1742929067"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "twin"
+      ],
+      "merchantId": "roughlinen-com",
+      "tagSlugs": [
+        "linen",
+        "flax",
+        "off-white",
+        "handmade",
+        "bedding"
+      ],
+      "description": "Off-white, heavyweight homespun-textured 100% flax linen. Selected twin is $202; larger sizes cost more.",
+      "checkedAt": "2026-10-25T07:02:46.718Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:02:46.718Z",
+        "url": "https://roughlinen.com/products/orkney-linen-flat-sheet.js",
+        "notes": "Off-white, heavyweight homespun-textured 100% flax linen. Selected twin is $202; larger sizes cost more."
+      }
+    },
+    {
+      "id": "p-883971c192",
+      "title": "Men's Organic Crew Tee in Natural",
+      "url": "https://harvestandmill.com/products/mens-crew?variant=39547855568970",
+      "priceCents": 5400,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-883971c192.webp",
+      "cutout": "/products/p-883971c192-cutout.png",
+      "merchantImage": "/products/price-tiers/p-883971c192.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0550/6478/9066/products/JV_H_26M_ECM-6292.jpg?v=1640040456"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "x-small",
+        "small",
+        "medium",
+        "large",
+        "x-large"
+      ],
+      "merchantId": "harvestandmill-com",
+      "tagSlugs": [
+        "organic-cotton",
+        "cream",
+        "made-in-usa",
+        "basic-tee",
+        "undyed"
+      ],
+      "description": "Undyed natural, 4.3 oz organic cotton jersey; plain slim base layer. USA-grown cotton, sewn in Bay Area, per merchant.",
+      "checkedAt": "2026-10-25T07:02:46.718Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:02:46.718Z",
+        "url": "https://harvestandmill.com/products/mens-crew.js",
+        "notes": "Undyed natural, 4.3 oz organic cotton jersey; plain slim base layer. USA-grown cotton, sewn in Bay Area, per merchant."
+      }
+    },
+    {
+      "id": "p-5976418d90",
+      "title": "Gildan 5000 Heavy Cotton Adult T-shirt — Natural",
+      "url": "https://wprintables.com/products/g5000-nat?variant=40843710365731",
+      "priceCents": 356,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-5976418d90.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0716/4850/9987/files/5000_2309C_031_G2023_F_24005_8c35a37b-af2b-463f-a7dc-ce3c50beee51.jpg?v=1792514348"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "merchantId": "wprintables-com",
+      "tagSlugs": [],
+      "description": "Plain natural 100% US cotton crew tee. Current merchant feed lists $3.56 for S–XL; 2XL costs $4.80 and 3XL–5XL cost $5.45. Built-in web result had an older $2.88 price; live variant feed takes precedence. One shirt, no minimum pack shown.",
+      "checkedAt": "2026-10-25T07:02:46.718Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:02:46.718Z",
+        "url": "https://wprintables.com/products/g5000-nat.js",
+        "notes": "Plain natural 100% US cotton crew tee. Current merchant feed lists $3.56 for S–XL; 2XL costs $4.80 and 3XL–5XL cost $5.45. Built-in web result had an older $2.88 price; live variant feed takes precedence. One shirt, no minimum pack shown."
+      },
+      "merchantImage": "/products/price-tiers/p-5976418d90.webp"
+    },
+    {
+      "id": "p-8e381289e9",
+      "title": "The 1801 Garment Dye Crew Neck T-Shirt — Off White",
+      "url": "https://losangelesapparel.net/products/the-1801-garment-dye?variant=44681004974259",
+      "priceCents": 2600,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-8e381289e9.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/2152/0639/files/1801GD-OFFWHITE-FRONT_1.jpg?v=1792440885"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "merchantId": "losangelesapparel-net",
+      "tagSlugs": [],
+      "description": "Off-white 100% cotton, 6.5 oz garment-dyed unisex crew. More substantial than the brief’s lightweight tee, but color and plain cut fit. Exact selected-variant JSON verified for XS–2XL at $26; 3XL in stock at $28. Shopify .js returns only first 250 variants, omitting Off White, so selected-page variant JSON is the stock evidence.",
+      "checkedAt": "2026-10-25T07:02:46.718Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:02:46.718Z",
+        "url": "https://losangelesapparel.net/products/the-1801-garment-dye?option_values=3293259759795,816639541427",
+        "notes": "Off-white 100% cotton, 6.5 oz garment-dyed unisex crew. More substantial than the brief’s lightweight tee, but color and plain cut fit. Exact selected-variant JSON verified for XS–2XL at $26; 3XL in stock at $28. Shopify .js returns only first 250 variants, omitting Off White, so selected-page variant JSON is the stock evidence."
+      },
+      "merchantImage": "/products/price-tiers/p-8e381289e9.webp"
+    },
+    {
+      "id": "p-6c68216fba",
+      "title": "100% European Linen Pants — White",
+      "url": "https://www.quince.com/women/linen-pants?color=white&size=l",
+      "priceCents": 4200,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-6c68216fba.webp",
+      "sourceImages": [
+        "https://images.quince.com/1b9zqjjnnVBViU98thA2Wp/a90f82d4f75eb98ca2ee11692ab56d19/Nicole_Chavez_Editorial_01-224_245_EDITED.jpg?fm=webP&q=90&w=1600"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "XS",
+        "L",
+        "XL"
+      ],
+      "merchantId": "quince-com",
+      "tagSlugs": [],
+      "description": "White 100% European flax linen, relaxed fit and elastic waist, women’s sizing. Exact JSON-LD variants show XS, L, XL in stock; S and M are sold out. Selected L is $42. Useful hidden layer; lower price does not imply lower linen content.",
+      "checkedAt": "2026-10-25T07:02:46.718Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:02:46.718Z",
+        "url": "https://www.quince.com/women/linen-pants?color=white",
+        "notes": "White 100% European flax linen, relaxed fit and elastic waist, women’s sizing. Exact JSON-LD variants show XS, L, XL in stock; S and M are sold out. Selected L is $42. Useful hidden layer; lower price does not imply lower linen content."
+      },
+      "merchantImage": "/products/price-tiers/p-6c68216fba.webp"
+    },
+    {
+      "id": "p-41e32b9102",
+      "title": "Men's Organic Straight Leg Lounge Pants in Natural",
+      "url": "https://harvestandmill.com/products/mens-organic-straight-leg-lounge-pants-in-natural?variant=42275062218826",
+      "priceCents": 7600,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-41e32b9102.webp",
+      "cutout": "/products/p-41e32b9102-cutout.png",
+      "merchantImage": "/products/price-tiers/p-41e32b9102.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0550/6478/9066/files/Harvest_and_Mill_organic_cotton_mens_organic_lounge_pants_dye_free_11.jpg?v=1752509147"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "small",
+        "medium",
+        "large",
+        "x-large"
+      ],
+      "merchantId": "harvestandmill-com",
+      "tagSlugs": [
+        "organic-cotton",
+        "undyed",
+        "lounge",
+        "made-in-usa",
+        "natural"
+      ],
+      "description": "Undyed natural organic cotton jersey, straight leg and elastic waistband. No drawstring. Hidden base layer; an upgrade here does not change the visible costume much.",
+      "checkedAt": "2026-10-25T07:02:46.718Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:02:46.718Z",
+        "url": "https://harvestandmill.com/products/mens-organic-straight-leg-lounge-pants-in-natural.js",
+        "notes": "Undyed natural organic cotton jersey, straight leg and elastic waistband. No drawstring. Hidden base layer; an upgrade here does not change the visible costume much."
+      }
+    },
+    {
+      "id": "p-1192c69a2d",
+      "title": "Linen Drawstring Pant — White",
+      "url": "https://larelaxed.com/products/linen-drawstring-pant?variant=46699949916389",
+      "priceCents": 13800,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-1192c69a2d.webp",
+      "cutout": "/products/p-1192c69a2d-cutout.png",
+      "merchantImage": "/products/price-tiers/p-1192c69a2d.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0771/8275/files/Black_square_tank_full.jpg?v=1776369060"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "merchantId": "larelaxed-com",
+      "tagSlugs": [
+        "linen",
+        "white",
+        "drawstring",
+        "straight-leg",
+        "garment-washed"
+      ],
+      "description": "White 100% linen with drawstring waist. Merchant feed marks XS through XL available at $138.",
+      "checkedAt": "2026-10-25T07:02:46.718Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:02:46.718Z",
+        "url": "https://larelaxed.com/products/linen-drawstring-pant.js",
+        "notes": "White 100% linen with drawstring waist. Merchant feed marks XS through XL available at $138."
+      }
+    },
+    {
+      "id": "p-3b0a976509",
+      "title": "Karnak Plain Toe Boot — Brown CH",
+      "url": "https://www.nunnbush.com/shop/style/85088-215.html",
+      "priceCents": 8995,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-3b0a976509.webp",
+      "sourceImages": [
+        "https://www.nunnbush.com/shop/images/w590/85088-215.jpg"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "7",
+        "7.5",
+        "8",
+        "8.5",
+        "9",
+        "9.5",
+        "10",
+        "10.5",
+        "11",
+        "11.5",
+        "12",
+        "13",
+        "14"
+      ],
+      "merchantId": "nunnbush-com",
+      "tagSlugs": [],
+      "description": "Live direct merchant HTML confirms Brown CH style 85088-215, $89.95, and sizes 7–14 displayed In Stock. Genuine crazy-horse/tumbled leather PLUS man-made upper, not full leather. Brown lace-up rounded plain toe suits hem reveal; lug wedge sole is more modern than Victorian. Medium and wide offered; width-specific availability must be selected before purchase. Built-in web fetch redirect was unreliable; direct merchant HTML was successfully read.",
+      "checkedAt": "2026-10-25T07:02:46.718Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:02:46.718Z",
+        "url": "https://www.nunnbush.com/shop/style/85088-215.html",
+        "notes": "Live direct merchant HTML confirms Brown CH style 85088-215, $89.95, and sizes 7–14 displayed In Stock. Genuine crazy-horse/tumbled leather PLUS man-made upper, not full leather. Brown lace-up rounded plain toe suits hem reveal; lug wedge sole is more modern than Victorian. Medium and wide offered; width-specific availability must be selected before purchase. Built-in web fetch redirect was unreliable; direct merchant HTML was successfully read."
+      },
+      "merchantImage": "/products/price-tiers/p-3b0a976509.webp"
+    },
+    {
+      "id": "p-d17b6f67bc",
+      "title": "Captain | Brown — Standard",
+      "url": "https://thursdayboots.com/products/mens-brown-captain?variant=7609600581",
+      "priceCents": 19900,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-d17b6f67bc.webp",
+      "cutout": "/products/p-d17b6f67bc-cutout.png",
+      "merchantImage": "/products/price-tiers/p-d17b6f67bc.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0419/1525/files/1024x1024-Men-Captain-Brown-081226-3.4-d17ac2.jpg?v=1790357464"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "6",
+        "6.5",
+        "7",
+        "7.5",
+        "8",
+        "8.5",
+        "9",
+        "9.5",
+        "10",
+        "10.5",
+        "11",
+        "11.5",
+        "12",
+        "12.5",
+        "13",
+        "13.5",
+        "14",
+        "15",
+        "16"
+      ],
+      "merchantId": "thursdayboots-com",
+      "tagSlugs": [
+        "leather",
+        "lace-up",
+        "goodyear-welt",
+        "work-boot",
+        "brown"
+      ],
+      "description": "Brown leather lace-up cap-toe, low heel, studded sole. New boots; do not describe as vintage or already scuffed. Selected standard width, all listed sizes available at $199.",
+      "checkedAt": "2026-10-25T07:02:46.718Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:02:46.718Z",
+        "url": "https://thursdayboots.com/products/mens-brown-captain.js",
+        "notes": "Brown leather lace-up cap-toe, low heel, studded sole. New boots; do not describe as vintage or already scuffed. Selected standard width, all listed sizes available at $199."
+      }
+    },
+    {
+      "id": "p-e7257a048c",
+      "title": "Diesel Boot Saddle Tan — D (Standard)",
+      "url": "https://grantstoneshoes.com/products/diesel-boot-saddle-tan?variant=12617336651840",
+      "priceCents": 43500,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-e7257a048c.webp",
+      "cutout": "/products/p-e7257a048c-cutout.png",
+      "merchantImage": "/products/price-tiers/p-e7257a048c.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/1163/3390/files/GRANT2SIDE2-Edit-Edit_27ba84f7-bb9a-4473-89e4-2683d625de2f.jpg?v=1783616239"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "6",
+        "6.5",
+        "7",
+        "7.5",
+        "8",
+        "8.5",
+        "9",
+        "9.5",
+        "10",
+        "10.5",
+        "11",
+        "11.5",
+        "12",
+        "13"
+      ],
+      "merchantId": "grantstoneshoes-com",
+      "tagSlugs": [
+        "leather",
+        "vegetable-tanned",
+        "plain-toe",
+        "tan",
+        "lace-up"
+      ],
+      "description": "Saddle tan vegetable-tanned leather plain-toe lace-up. Leather construction and patina potential are merchant facts; higher price does not prove a better costume match. Standard D width listed here.",
+      "checkedAt": "2026-10-25T07:02:46.718Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:02:46.718Z",
+        "url": "https://grantstoneshoes.com/products/diesel-boot-saddle-tan.js",
+        "notes": "Saddle tan vegetable-tanned leather plain-toe lace-up. Leather construction and patina potential are merchant facts; higher price does not prove a better costume match. Standard D width listed here."
+      }
+    },
+    {
+      "id": "p-348ad9a230",
+      "title": "Antique Brass Kilt Pin",
+      "url": "https://www.mohairandmore.com/products/antique-brass-kilt-pin?variant=21788637331539",
+      "priceCents": 2200,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-348ad9a230.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/1914/9621/products/antique-brass-kilt-pin-mohair-and-more.jpg?v=1670484908"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "one size"
+      ],
+      "merchantId": "mohairandmore-com",
+      "tagSlugs": [],
+      "description": "Antique-brass kilt pin, 3 x 3/4 inches, specifically sold for shawls and kilts. Current Shopify variant marks available at $22. No functional claim that it holds better than the $0.99 pin.",
+      "checkedAt": "2026-10-25T07:02:46.718Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:02:46.718Z",
+        "url": "https://www.mohairandmore.com/products/antique-brass-kilt-pin.js",
+        "notes": "Antique-brass kilt pin, 3 x 3/4 inches, specifically sold for shawls and kilts. Current Shopify variant marks available at $22. No functional claim that it holds better than the $0.99 pin."
+      },
+      "merchantImage": "/products/price-tiers/p-348ad9a230.webp"
+    },
+    {
+      "id": "p-486eadad95",
+      "title": "3-inch Nickel Kilt Pin",
+      "url": "https://www.moodfabrics.com/products/3-nickel-kilt-pin-16553?variant=54584393039945",
+      "priceCents": 99,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-486eadad95.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0920/6153/2233/files/16553.jpg?v=1756429038"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "one size"
+      ],
+      "merchantId": "moodfabrics-com",
+      "tagSlugs": [],
+      "description": "Single 3-inch silver-tone nickel kilt pin, $0.99; direct merchant variant feed marks available. Practical discreet fastener; not antique brass or pewter. Pins can leave holes in linen.",
+      "checkedAt": "2026-10-25T07:02:46.718Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:02:46.718Z",
+        "url": "https://www.moodfabrics.com/products/3-nickel-kilt-pin-16553.js",
+        "notes": "Single 3-inch silver-tone nickel kilt pin, $0.99; direct merchant variant feed marks available. Practical discreet fastener; not antique brass or pewter. Pins can leave holes in linen."
+      },
+      "merchantImage": "/products/price-tiers/p-486eadad95.webp"
+    },
+    {
+      "id": "p-e918d81b72",
+      "title": "White Brass Shawl Pin — Round",
+      "url": "https://needlesnpinsyarnshoppe.com/products/white-brass-shawl-pin?variant=44604404072471",
+      "priceCents": 3400,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-e918d81b72.webp",
+      "cutout": "/products/p-e918d81b72-cutout.png",
+      "merchantImage": "/products/price-tiers/p-e918d81b72.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/2363/7221/files/Circle_Shawl_Pin.jpg?v=1771532065"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "one size"
+      ],
+      "merchantId": "needlesnpinsyarnshoppe-com",
+      "tagSlugs": [
+        "brass",
+        "shawl-pin",
+        "handmade",
+        "metal",
+        "accessory"
+      ],
+      "description": "White-brass Jul Designs round shawl pin, 2-inch ring and 4-inch stick. Metal supports antique look; merchant does not call it pewter.",
+      "checkedAt": "2026-10-25T07:02:46.718Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:02:46.718Z",
+        "url": "https://needlesnpinsyarnshoppe.com/products/white-brass-shawl-pin.js",
+        "notes": "White-brass Jul Designs round shawl pin, 2-inch ring and 4-inch stick. Metal supports antique look; merchant does not call it pewter."
+      }
+    }
+  ],
+  "merchants": [
+    {
+      "id": "linen-shed-com",
+      "name": "Linenshed",
+      "domain": "linen-shed.com",
+      "url": "https://linen-shed.com",
+      "kind": "dtc",
+      "neighborhoodId": null
+    },
+    {
+      "id": "roughlinen-com",
+      "name": "Rough Linen",
+      "domain": "roughlinen.com",
+      "url": "https://roughlinen.com",
+      "kind": "dtc",
+      "neighborhoodId": null
+    },
+    {
+      "id": "harvestandmill-com",
+      "name": "Harvest & Mill",
+      "domain": "harvestandmill.com",
+      "url": "https://harvestandmill.com",
+      "kind": "dtc",
+      "neighborhoodId": null
+    },
+    {
+      "id": "larelaxed-com",
+      "name": "LA Relaxed",
+      "domain": "larelaxed.com",
+      "url": "https://larelaxed.com",
+      "kind": "dtc",
+      "neighborhoodId": null
+    },
+    {
+      "id": "grantstoneshoes-com",
+      "name": "Grant Stone",
+      "domain": "grantstoneshoes.com",
+      "url": "https://grantstoneshoes.com",
+      "kind": "dtc",
+      "neighborhoodId": null
+    },
+    {
+      "id": "thursdayboots-com",
+      "name": "Thursday Boot Company",
+      "domain": "thursdayboots.com",
+      "url": "https://thursdayboots.com",
+      "kind": "dtc",
+      "neighborhoodId": null
+    },
+    {
+      "id": "needlesnpinsyarnshoppe-com",
+      "name": "Needles 'n Pins Yarn Shoppe",
+      "domain": "needlesnpinsyarnshoppe.com",
+      "url": "https://needlesnpinsyarnshoppe.com",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "simpleopulence-com",
+      "name": "Simple&Opulence",
+      "domain": "simpleopulence.com",
+      "url": "https://simpleopulence.com/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "wprintables-com",
+      "name": "Wearable Printables",
+      "domain": "wprintables.com",
+      "url": "https://wprintables.com/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "losangelesapparel-net",
+      "name": "Los Angeles Apparel",
+      "domain": "losangelesapparel.net",
+      "url": "https://losangelesapparel.net/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "quince-com",
+      "name": "Quince",
+      "domain": "quince.com",
+      "url": "https://quince.com/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "nunnbush-com",
+      "name": "Nunn Bush",
+      "domain": "nunnbush.com",
+      "url": "https://nunnbush.com/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "moodfabrics-com",
+      "name": "Mood Fabrics",
+      "domain": "moodfabrics.com",
+      "url": "https://moodfabrics.com/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "mohairandmore-com",
+      "name": "Mohair & More",
+      "domain": "mohairandmore.com",
+      "url": "https://mohairandmore.com/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    }
+  ],
+  "neighborhoods": [],
+  "tags": [
+    {
+      "slug": "linen",
+      "label": "Linen"
+    },
+    {
+      "slug": "flax",
+      "label": "Flax"
+    },
+    {
+      "slug": "undyed",
+      "label": "Undyed"
+    },
+    {
+      "slug": "vintage-washed",
+      "label": "Vintage Washed"
+    },
+    {
+      "slug": "french-linen",
+      "label": "French Linen"
+    },
+    {
+      "slug": "off-white",
+      "label": "Off White"
+    },
+    {
+      "slug": "handmade",
+      "label": "Handmade"
+    },
+    {
+      "slug": "bedding",
+      "label": "Bedding"
+    },
+    {
+      "slug": "oatmeal",
+      "label": "Oatmeal"
+    },
+    {
+      "slug": "flat-sheet",
+      "label": "Flat Sheet"
+    },
+    {
+      "slug": "seamless",
+      "label": "Seamless"
+    },
+    {
+      "slug": "neutral",
+      "label": "Neutral"
+    },
+    {
+      "slug": "organic-cotton",
+      "label": "Organic Cotton"
+    },
+    {
+      "slug": "cream",
+      "label": "Cream"
+    },
+    {
+      "slug": "made-in-usa",
+      "label": "Made In Usa"
+    },
+    {
+      "slug": "basic-tee",
+      "label": "Basic Tee"
+    },
+    {
+      "slug": "white",
+      "label": "White"
+    },
+    {
+      "slug": "oversized",
+      "label": "Oversized"
+    },
+    {
+      "slug": "lightweight",
+      "label": "Lightweight"
+    },
+    {
+      "slug": "ribbed",
+      "label": "Ribbed"
+    },
+    {
+      "slug": "cropped",
+      "label": "Cropped"
+    },
+    {
+      "slug": "drawstring",
+      "label": "Drawstring"
+    },
+    {
+      "slug": "straight-leg",
+      "label": "Straight Leg"
+    },
+    {
+      "slug": "garment-washed",
+      "label": "Garment Washed"
+    },
+    {
+      "slug": "hemp",
+      "label": "Hemp"
+    },
+    {
+      "slug": "relaxed",
+      "label": "Relaxed"
+    },
+    {
+      "slug": "lounge",
+      "label": "Lounge"
+    },
+    {
+      "slug": "natural",
+      "label": "Natural"
+    },
+    {
+      "slug": "leather",
+      "label": "Leather"
+    },
+    {
+      "slug": "vegetable-tanned",
+      "label": "Vegetable Tanned"
+    },
+    {
+      "slug": "plain-toe",
+      "label": "Plain Toe"
+    },
+    {
+      "slug": "tan",
+      "label": "Tan"
+    },
+    {
+      "slug": "lace-up",
+      "label": "Lace Up"
+    },
+    {
+      "slug": "saddle-brown",
+      "label": "Saddle Brown"
+    },
+    {
+      "slug": "dressy",
+      "label": "Dressy"
+    },
+    {
+      "slug": "boots",
+      "label": "Boots"
+    },
+    {
+      "slug": "goodyear-welt",
+      "label": "Goodyear Welt"
+    },
+    {
+      "slug": "work-boot",
+      "label": "Work Boot"
+    },
+    {
+      "slug": "brown",
+      "label": "Brown"
+    },
+    {
+      "slug": "brass",
+      "label": "Brass"
+    },
+    {
+      "slug": "shawl-pin",
+      "label": "Shawl Pin"
+    },
+    {
+      "slug": "metal",
+      "label": "Metal"
+    },
+    {
+      "slug": "accessory",
+      "label": "Accessory"
+    },
+    {
+      "slug": "wood",
+      "label": "Wood"
+    },
+    {
+      "slug": "rosewood",
+      "label": "Rosewood"
+    },
+    {
+      "slug": "shawl-cuff",
+      "label": "Shawl Cuff"
+    },
+    {
+      "slug": "snap",
+      "label": "Snap"
+    }
+  ],
+  "provenance": {
+    "method": "manual-research",
+    "generatedAt": "2026-10-25T07:02:46.718Z",
+    "notes": "Built-in web search and direct official merchant evidence. Three distinct relative price points per piece: $, $$, $$$. Prices exclude shipping/tax; stock is variant-specific and delivery is unconfirmed. See docs/sourcing/price-tiers/linen-ghost.json.",
+    "priceTiers": true
+  }
+}

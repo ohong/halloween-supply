@@ -1,0 +1,105 @@
+{
+  "costume": "velvet-vampire",
+  "method": "AI cleanup of merchant product photographs; product facts and original source images remain from merchant pages.",
+  "edits": [
+    {
+      "productId": "p-610c2db658",
+      "title": "Velvet Cape with Embossed Red Lining",
+      "merchantUrl": "https://www.mostlydead.com/products/velvet-cape-with-embossed-red-lining?variant=33034954276917",
+      "sourceImage": "https://www.mostlydead.com/cdn/shop/products/29292-Full.jpg?v=1601956507&width=1000",
+      "generatedFile": "exec-f322de28-9a09-41ac-bcf2-3a7ab65ef447.png",
+      "output": "public/products/p-610c2db658-cutout.png",
+      "mode": "built-in image_gen",
+      "transparentBackground": true,
+      "prompt": "Use case: background-extraction. Edit target: the supplied merchant photograph of the black velvet cape with embossed red lining. Create a precise product-only isolated catalog cutout of THIS EXACT CAPE, on a genuinely transparent background. Remove the person, face, hair, hands, black dress, shoes, and original burgundy backdrop. Preserve the cape's actual black velvet outer fabric, red satin lining with its embossed geometric star/diamond pattern, black hood/neck construction, length, stitching, and proportions. Present the complete cape front-on with the front opening slightly spread so both black outer cape and distinctive red patterned lining are visible. The cape is empty, with no mannequin, skin, body, hanger, or extra garments. Keep the full cape inside the canvas with clear margins, no crop. Do not invent ornament, change fabric pattern, add clasps, or add text. Product identity must remain faithful to the reference."
+    },
+    {
+      "productId": "p-c5ec6e089b",
+      "title": "Hooded Velvet Cape with Red Lining",
+      "merchantUrl": "https://caufields.com/products/hooded-velvet-cape-with-red-lining?variant=43261659316477",
+      "sourceImage": "https://caufields.com/cdn/shop/products/28654_Hooded_Velvet_Cape_Lining_Red_1200x.webp?v=1661455810",
+      "generatedFile": "exec-77b60bd8-1328-447d-8916-ecb44fa2e73d.png",
+      "output": "public/products/p-c5ec6e089b-cutout.png",
+      "mode": "built-in image_gen",
+      "transparentBackground": true,
+      "prompt": "Use case: background-extraction. Edit target: the supplied merchant cape photograph. Isolate only the cape as a complete product-only catalog cutout on a genuinely transparent background. THIS EXACT crushed black velvet hooded full-length cape with plain shiny red satin lining, tied at the neck. Preserve the crushed velvet texture, modest hood, red satin color and folds. Keep it ankle length, empty and slightly spread to reveal the red lining. This version has plain red lining, no embossed pattern. Remove the person, face, hair, hands, shoes, separate black dress, jewelry, cross necklace, and white backdrop. No mannequin, body parts, hanger, or extra garments. Keep all cape edges and hem inside the canvas with margins. Preserve product identity, existing design, textile and proportions. Do not add ornament, hardware, patterns, or text."
+    },
+    {
+      "productId": "p-a0fb2218d3",
+      "title": "63\" Deluxe Velvet & Satin Hooded Cape - Red/Black",
+      "merchantUrl": "https://caufields.com/products/63-deluxe-velvet-satin-hooded-cape-red-black?variant=43416197005565",
+      "sourceImage": "https://caufields.com/cdn/shop/products/deluxe-velvet-cape-with-red-satin-lining_1_1750x.jpg?v=1664398219",
+      "generatedFile": "exec-ac94c361-ab6b-42ba-bb05-39e3daa44d5b.png",
+      "output": "public/products/p-a0fb2218d3-cutout.png",
+      "mode": "built-in image_gen",
+      "transparentBackground": true,
+      "prompt": "Use case: background-extraction. Edit target: the supplied merchant cape photograph. Isolate only the cape as a complete product-only catalog cutout on a genuinely transparent background. THIS EXACT smooth black velvet full-length hooded cape with plain shiny red satin lining and a pointed hood. Preserve the smooth black velvet texture, pointed hood, long floor-length body, red satin lining color, and tiny neck tie closure. Spread the empty cape slightly so red lining is visible. This version has smooth black outer velvet and plain red lining. Remove the person, face, hair, hands, shoes, separate black dress, jewelry, cross necklace, and white backdrop. No mannequin, body parts, hanger, or extra garments. Keep all cape edges and hem inside the canvas with margins. Preserve product identity, existing design, textile and proportions. Do not add ornament, hardware, patterns, or text."
+    },
+    {
+      "productId": "p-5c022ff1b4",
+      "title": "Bard Ruffled Shirt - White",
+      "merchantUrl": "https://historicalemporium.com/products/bard-shirt-white?variant=51717516263718",
+      "sourceImage": "https://historicalemporium.com/cdn/shop/files/003972_01_3133988b-9bdb-4519-a9fa-c3d54881f664.jpg?v=1769539508&width=1200",
+      "generatedFile": "exec-dcff47f2-7d04-46c3-9081-dc5a90ed64e1.png",
+      "output": "public/products/p-5c022ff1b4-cutout.png",
+      "mode": "built-in image_gen",
+      "transparentBackground": true,
+      "prompt": "Use case: background-extraction. Edit target: merchant photograph of THIS EXACT white rayon men's Bard shirt; THREE horizontal tiers of wide waterfall jabot ruffles across the chest, standing button collar, full front buttons, voluminous long sleeves with elastic gathered bands at mid-arm and elbow, ruffled cuffs. Preserve all of those distinctive horizontal ruffle tiers and sleeve gathers. Produce a clean complete front-on product-only cutout of the shirt on a genuinely transparent background, with a natural short untucked shirt hem. Remove trousers/skirt, belt, mannequin, body, skin, hanger, and backdrop. Retain the original shirt design, fabric, white color, proportions and all seams/buttons/ruffles. The garment is empty with no person or mannequin visible. Show the complete shirt, sleeves and cuffs, all within canvas margins. No other clothing, shadows, glow, text, decorations, or added design details. This must remain the same purchasable shirt."
+    },
+    {
+      "productId": "p-a4b60bb169",
+      "title": "Emmeline Ruffle Blouse - White",
+      "merchantUrl": "https://historicalemporium.com/products/emmeline-ruffle-blouse-white?variant=51717610668326",
+      "sourceImage": "https://historicalemporium.com/cdn/shop/files/007745_01_5d38a6a3-67d4-490d-b0a2-c10bf11b5c03.jpg?v=1769541963&width=1200",
+      "generatedFile": "exec-40427988-1ea4-4f46-ac07-6dac67836e92.png",
+      "output": "public/products/p-a4b60bb169-cutout.png",
+      "mode": "built-in image_gen",
+      "transparentBackground": true,
+      "prompt": "Use case: background-extraction. Edit target: merchant photograph of THIS EXACT white cotton Emmeline blouse; tall ruffled stand collar, paired VERTICAL ruffles framing the button placket, smooth upper chest, full front button closure, long sleeves with softly puffed wrists and flared double ruffle cuffs. Preserve the vertical ruffles, collar and cuff shape. Produce a clean complete front-on product-only cutout of the shirt on a genuinely transparent background, with a natural short untucked shirt hem. Remove trousers/skirt, belt, mannequin, body, skin, hanger, and backdrop. Retain the original shirt design, fabric, white color, proportions and all seams/buttons/ruffles. The garment is empty with no person or mannequin visible. Show the complete shirt, sleeves and cuffs, all within canvas margins. No other clothing, shadows, glow, text, decorations, or added design details. This must remain the same purchasable shirt."
+    },
+    {
+      "productId": "p-9403dfcef1",
+      "title": "Selma Ruffle Blouse - White",
+      "merchantUrl": "https://historicalemporium.com/products/selma-ruffle-blouse-white?variant=51717806260518",
+      "sourceImage": "https://historicalemporium.com/cdn/shop/files/008717_01_b4a866ff-7e63-4cc5-8840-4ff607d8a51a.jpg?v=1769542373&width=1200",
+      "generatedFile": "exec-956bfac5-5135-4101-a013-ce38c3fc2a73.png",
+      "output": "public/products/p-9403dfcef1-cutout.png",
+      "mode": "built-in image_gen",
+      "transparentBackground": true,
+      "prompt": "Use case: background-extraction. Edit target: merchant photograph of THIS EXACT white Selma Victorian blouse; narrow band collar with a small ruffle at its upper edge, a visible row of front buttons, a single curved HORIZONTAL ruffled yoke across the upper chest with shoulder ruffle caps, long plain sleeves, and tall straight button cuffs. Preserve the chest yoke shape, shoulder ruffles, button row and straight cuffs. Do not turn it into a jabot shirt. Produce a clean complete front-on product-only cutout of the shirt on a genuinely transparent background, with a natural short untucked shirt hem. Remove trousers/skirt, belt, mannequin, body, skin, hanger, and backdrop. Retain the original shirt design, fabric, white color, proportions and all seams/buttons/ruffles. The garment is empty with no person or mannequin visible. Show the complete shirt, sleeves and cuffs, all within canvas margins. No other clothing, shadows, glow, text, decorations, or added design details. This must remain the same purchasable shirt."
+    },
+    {
+      "productId": "p-68a970eac8",
+      "title": "Fairfax Regency Vest - Black",
+      "merchantUrl": "https://historicalemporium.com/products/fairfax-regency-vest-black?variant=51717614960934",
+      "sourceImage": "https://historicalemporium.com/cdn/shop/files/009062_01_36d3a351-24e7-4807-87ca-ea739734c254.jpg?v=1769542555&width=1200",
+      "generatedFile": "exec-b602ba26-ed52-462f-94b5-fafa3b397f69.png",
+      "output": "public/products/p-68a970eac8-cutout.png",
+      "mode": "built-in image_gen",
+      "transparentBackground": true,
+      "prompt": "Use case: background-extraction. Edit target: the supplied merchant photograph. Extract ONLY THIS EXACT black Fairfax Regency waistcoat, smooth matte black fabric, standing collar that turns into short notched lapels, single center row of round silver buttons, two horizontal welt pockets, and a nearly straight gently curved lower hem. as a clean empty front-facing product cutout on a genuinely transparent background. Remove white shirt, sleeves, cravat/tie, trousers, mannequin, backdrop and every other styling item. Keep this exact garment, original color, textile, lapel cut, pocket placement, button arrangement and silhouette. Its armholes and neck opening must show transparency, with natural black inner lining at edges. No human or mannequin, no added fabric panels, hanger, shadows, glow, text or extra ornament. Keep the complete waistcoat fully within canvas with a clear margin. This is the same purchasable waistcoat, not a new design."
+    },
+    {
+      "productId": "p-6b969bd8b3",
+      "title": "Gramercy Velvet Vest - Black",
+      "merchantUrl": "https://historicalemporium.com/products/gramercy-velvet-vest-black?variant=52047707439398",
+      "sourceImage": "https://historicalemporium.com/cdn/shop/files/006674_01_386c4496-1afe-4d01-8d81-7e56e39cdfb1.jpg?v=1769539840&width=1200",
+      "generatedFile": "exec-c82034cc-df96-4957-a206-67b28c71eb23.png",
+      "output": "public/products/p-6b969bd8b3-cutout.png",
+      "mode": "built-in image_gen",
+      "transparentBackground": true,
+      "prompt": "Use case: background-extraction. Edit target: the supplied merchant photograph. Extract ONLY THIS EXACT black Gramercy velvet waistcoat, notched black lapels edged in subtle dark gray piping, asymmetric overlapping double-breasted front, TEN visible round silver buttons in two rows of five, two small horizontal welt pockets, and a nearly straight lower hem. as a clean empty front-facing product cutout on a genuinely transparent background. Remove white shirt, sleeves, cravat/tie, trousers, mannequin, backdrop and every other styling item. Keep this exact garment, original color, textile, lapel cut, pocket placement, button arrangement and silhouette. Its armholes and neck opening must show transparency, with natural black inner lining at edges. No human or mannequin, no added fabric panels, hanger, shadows, glow, text or extra ornament. Keep the complete waistcoat fully within canvas with a clear margin. This is the same purchasable waistcoat, not a new design."
+    },
+    {
+      "productId": "p-f79e1da1ae",
+      "title": "Godfrey Double Breasted Vest - Black Brocade",
+      "merchantUrl": "https://historicalemporium.com/products/godfrey-double-breasted-vest-black-brocade?variant=52047706423590",
+      "sourceImage": "https://historicalemporium.com/cdn/shop/files/007595_01_4536f24b-ab82-49bc-87cd-3747568cca7a.jpg?v=1769541893&width=1200",
+      "generatedFile": "exec-7eeeb2a8-58c0-4f17-8852-2c2034bb80cd.png",
+      "output": "public/products/p-f79e1da1ae-cutout.png",
+      "mode": "built-in image_gen",
+      "transparentBackground": true,
+      "prompt": "Use case: background-extraction. Edit target: the supplied merchant photograph. Extract ONLY THIS EXACT black Godfrey waistcoat with subtle dark paisley brocade pattern, broad shawl lapels, EIGHT round silver buttons in two rows of four, and two welt pockets. Preserve the dark brocade pattern, shawl lapels, double-breasted front and exact hem shape. The dangling silver pocket watch chain is a styling accessory: remove the chain. as a clean empty front-facing product cutout on a genuinely transparent background. Remove white shirt, sleeves, cravat/tie, trousers, mannequin, backdrop and every other styling item. Keep this exact garment, original color, textile, lapel cut, pocket placement, button arrangement and silhouette. Its armholes and neck opening must show transparency, with natural black inner lining at edges. No human or mannequin, no added fabric panels, hanger, shadows, glow, text or extra ornament. Keep the complete waistcoat fully within canvas with a clear margin. This is the same purchasable waistcoat, not a new design."
+    }
+  ]
+}

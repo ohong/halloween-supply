@@ -1,0 +1,959 @@
+{
+  "costume": {
+    "slug": "cosmic-cowboy",
+    "name": "Cosmic Cowboy",
+    "description": "Silver western wear with fringe, pointed boots, and a blue neckerchief.",
+    "image": "/products/cosmic-cowboy-flatlay.jpg",
+    "alt": "A composition of the sourced cowboy pieces on pale grey: cowboy hat, a detail of the fringe jacket, trousers, western boots and blue neckerchief.",
+    "status": "live"
+  },
+  "pieces": [
+    {
+      "id": "cowboy-hat",
+      "name": "Silver cowboy hat",
+      "category": "Headwear",
+      "required": true,
+      "order": 1,
+      "styleNotes": "A shiny metallic silver cowboy hat with a wide curved brim brings a space-age shimmer to a classic western crown. Holographic or sequin finishes add to the cosmic effect.",
+      "queries": [
+        "handmade silver metallic cowboy hat Etsy",
+        "vintage style silver sequin cowboy hat western wear",
+        "holographic silver space cowboy hat handmade"
+      ],
+      "sizeKind": "hat",
+      "matches": [
+        {
+          "productId": "p-4b2c550c26",
+          "rank": 0,
+          "reason": "Silver metallic cowboy hat; optional crystal star. Made to order in Costa Mesa. S/M fits 20–22.5 inches; L/XL fits 23–24.5 inches. Feed confirms both silver variants in stock at $140; do not use the gold variants."
+        },
+        {
+          "productId": "p-9a55a595ed",
+          "rank": 1,
+          "reason": "Silver sequins and white LED brim. Adult costume accessory; dimensions 15 x 9.5 x 5 inches. LEDs can remain off. Page states 14,430 in stock; single-unit price $9.99."
+        },
+        {
+          "productId": "p-d3dda3a622",
+          "rank": 2,
+          "reason": "Metallic silver adult cowboy hat with rhinestone trim. Current merchant variant feed is $42.99, lower than the older search-index price of $44.99. One adult size."
+        }
+      ]
+    },
+    {
+      "id": "fringe-jacket",
+      "name": "Fringed western jacket",
+      "category": "Outerwear",
+      "required": true,
+      "order": 2,
+      "styleNotes": "A thrifted 70s-style western jacket in silver lamé, metallic leather or sequins, with long swinging fringe across the chest and sleeves. The classic yoke silhouette keeps it western while the shine makes it otherworldly.",
+      "queries": [
+        "vintage silver metallic fringe western jacket",
+        "handmade sequin fringe cowboy jacket Etsy",
+        "vintage 70s western fringe jacket silver lamé"
+      ],
+      "sizeKind": "apparel",
+      "matches": [
+        {
+          "productId": "p-2776c6bc82",
+          "rank": 0,
+          "reason": "Silver zip-front moto jacket with chest fringe, notched lapels, zip pockets and snaps. Current feed confirms XS, Small, Medium, Large and XL at $71. Photo review confirms a metallic silver jacket under warm shop lighting; cool blue reflections show on sleeves. Gallery has two views of this same silver-only product; all variants are sizes, not colors. Existing reviewed product extraction p-2776c6bc82.jpg is visually clearer."
+        },
+        {
+          "productId": "p-47ca5a0d66",
+          "rank": 1,
+          "reason": "Adult KBW silver tinsel fringe costume jacket. This listing offers L/XL only; confirm body measurements. Allover tinsel is a disco interpretation, not a tailored western yoke."
+        },
+        {
+          "productId": "p-bbb1483f81",
+          "rank": 2,
+          "reason": "Silver allover tinsel fringe; round neck, button placket and short straight cut. 100% polyester. S/M/L variants are in stock at $102, final sale. More expensive here describes price only, not proven quality."
+        }
+      ]
+    },
+    {
+      "id": "silver-trousers",
+      "name": "Silver trousers",
+      "category": "Bottoms",
+      "required": true,
+      "order": 3,
+      "styleNotes": "Shiny silver metallic trousers with a slight flare or bootcut that sits well over pointed boots. Look for foil-coated denim, lamé or disco-era fabric.",
+      "queries": [
+        "vintage silver metallic bootcut pants",
+        "handmade silver lamé flare trousers Etsy",
+        "silver foil coated western bootcut jeans"
+      ],
+      "sizeKind": "pants",
+      "matches": [
+        {
+          "productId": "p-001ca783f4",
+          "rank": 0,
+          "reason": "USA-made high-shine silver-black foil-coated denim bell bottoms. Darker than pure silver. Sizes 3/5/7/9/11/13/15 at 30, 32 and 34-inch inseams all confirm available at $120 in current feed."
+        },
+        {
+          "productId": "p-9bbb0166a7",
+          "rank": 1,
+          "reason": "Underwraps high-waisted silver metallic stretch bell bottoms with elastic waistband. Correct silver photo visually reviewed against all three gallery colorways. Current feed confirms Silver XS and Silver S/M in stock at $24.99; L/XL is sold out. Replaces pale white-looking Bellissima pants after image QA."
+        },
+        {
+          "productId": "p-ba3ef9a46e",
+          "rank": 2,
+          "reason": "Fluid silver satin wide-leg pants with front pleats, button and zip fly. 100% polyester. S/M/L/XL in stock at $39. Satin sheen rather than high-shine foil; wide leg fits over boots."
+        }
+      ]
+    },
+    {
+      "id": "western-boots",
+      "name": "Pointed western boots",
+      "category": "Footwear",
+      "required": true,
+      "order": 4,
+      "styleNotes": "Pointed-toe leather cowboy boots with a stacked heel in white, silver or black to anchor the outfit. Vintage boots with tooling or stitched shafts add authentic western character.",
+      "queries": [
+        "vintage pointed toe leather western boots",
+        "silver metallic cowboy boots handmade",
+        "vintage women's or men's snip toe cowboy boots secondhand"
+      ],
+      "sizeKind": "shoe",
+      "matches": [
+        {
+          "productId": "p-68dc4caa64",
+          "rank": 0,
+          "reason": "Silver leather western boot with star inlays, snip toe, 9-inch shaft and 3-inch heel. Current feed confirms every offered size 6–11 (including half sizes through 9.5) in medium width at $79.99."
+        },
+        {
+          "productId": "p-b399bab722",
+          "rank": 1,
+          "reason": "Silver rhinestone western ankle boots with pointed toe and block heel. Current feed confirms US 6, 6.5 and 8.5 in stock at $34.99. Limited size coverage; not suitable for other sizes."
+        },
+        {
+          "productId": "p-be96576442",
+          "rank": 2,
+          "reason": "Dingo Silver Dollar DI570 silver leather western boot with rhinestones, snip toe, 12-inch shaft, 2.5-inch heel. Current feed confirms medium-width sizes 7/7.5/8/9/9.5/10 at $239.99. Search-rendered HTML was six months old and contradicted current inventory; use current .js feed."
+        }
+      ]
+    },
+    {
+      "id": "neckerchief",
+      "name": "Bright blue neckerchief",
+      "category": "Accessories",
+      "required": false,
+      "order": 5,
+      "styleNotes": "A vivid cobalt or electric blue cotton or silk bandana knotted at the neck gives a pop of colour against the silver. Choose a plain or lightly patterned vintage-style square.",
+      "queries": [
+        "vintage bright blue silk western neckerchief",
+        "handmade cobalt blue cotton bandana neck scarf Etsy",
+        "electric blue western wild rag scarf"
+      ],
+      "sizeKind": "one_size",
+      "matches": [
+        {
+          "productId": "p-0a49fa4bf2",
+          "rank": 0,
+          "reason": "Solid 19mm 100% silk wild rag. $78 is specifically the 36-inch square; 42-inch is $84 and is not represented by this price. Blue with a teal cast, not pure cobalt."
+        },
+        {
+          "productId": "p-8c95a056a9",
+          "rank": 1,
+          "reason": "Royal blue cotton paisley bandana, made in USA, 22 x 22 inches. White/black print; brighter and closer to cobalt than the premium teal-blue silk option. Current feed in stock at $5.99."
+        },
+        {
+          "productId": "p-dd6cb1a575",
+          "rank": 2,
+          "reason": "Omoto 100% cotton, discharge-printed selvedge bandanna in blue. Soft lightweight poplin; one size. Current official feed in stock at $25."
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": "p-9a55a595ed",
+      "title": "Silver Sequin Cowboy Hat with White LED Brim",
+      "url": "https://www.flashingblinkylights.com/silver-sequin-cowboy-hat-with-white-led-brim.html",
+      "priceCents": 999,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-9a55a595ed.webp",
+      "sourceImages": [
+        "https://www.flashingblinkylights.com/media/catalog/product/1/1/11832_sl_cowboy_hatv2_600.gif"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "One adult size"
+      ],
+      "merchantId": "flashingblinkylights-com",
+      "tagSlugs": [],
+      "description": "Silver sequins and white LED brim. Adult costume accessory; dimensions 15 x 9.5 x 5 inches. LEDs can remain off. Page states 14,430 in stock; single-unit price $9.99.",
+      "checkedAt": "2026-10-25T07:20:28.729826Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:20:28.729826Z",
+        "url": "https://www.flashingblinkylights.com/silver-sequin-cowboy-hat-with-white-led-brim.html",
+        "notes": "Silver sequins and white LED brim. Adult costume accessory; dimensions 15 x 9.5 x 5 inches. LEDs can remain off. Page states 14,430 in stock; single-unit price $9.99."
+      },
+      "merchantImage": "/products/price-tiers/p-9a55a595ed.webp"
+    },
+    {
+      "id": "p-d3dda3a622",
+      "title": "Silver Rhinestone Cowboy Hat Adult Costume Accessory",
+      "url": "https://www.toynk.com/products/silver-rhinestone-cowboy-hat-adult-costume-accessory?variant=43882059923578",
+      "priceCents": 4299,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-d3dda3a622.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/1140/8354/files/UDW-30904-C-1.jpg?v=1727685331"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "One adult size"
+      ],
+      "merchantId": "toynk-com",
+      "tagSlugs": [],
+      "description": "Metallic silver adult cowboy hat with rhinestone trim. Current merchant variant feed is $42.99, lower than the older search-index price of $44.99. One adult size.",
+      "checkedAt": "2026-10-25T07:20:28.729826Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:20:28.729826Z",
+        "url": "https://www.toynk.com/products/silver-rhinestone-cowboy-hat-adult-costume-accessory.js",
+        "notes": "Metallic silver adult cowboy hat with rhinestone trim. Current merchant variant feed is $42.99, lower than the older search-index price of $44.99. One adult size."
+      },
+      "merchantImage": "/products/price-tiers/p-d3dda3a622.webp"
+    },
+    {
+      "id": "p-4b2c550c26",
+      "title": "Metallic Cowboy Hat — Silver",
+      "url": "https://eastnwestlabel.com/products/metallic-cowboy-hat?variant=40304078225431",
+      "priceCents": 14000,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-4b2c550c26.webp",
+      "cutout": "/products/p-4b2c550c26-cutout.png",
+      "merchantImage": "/products/price-tiers/p-4b2c550c26.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0579/7072/0791/products/ScreenShot2022-09-12at1.46.15PM.png?v=1663015669"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "S/M",
+        "L/XL"
+      ],
+      "merchantId": "eastnwestlabel-com",
+      "tagSlugs": [
+        "metallic",
+        "silver",
+        "cowboy-hat",
+        "made-to-order",
+        "western-wear"
+      ],
+      "description": "Silver metallic cowboy hat; optional crystal star. Made to order in Costa Mesa. S/M fits 20–22.5 inches; L/XL fits 23–24.5 inches. Feed confirms both silver variants in stock at $140; do not use the gold variants.",
+      "checkedAt": "2026-10-25T07:20:28.729826Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:20:28.729826Z",
+        "url": "https://eastnwestlabel.com/products/metallic-cowboy-hat.js",
+        "notes": "Silver metallic cowboy hat; optional crystal star. Made to order in Costa Mesa. S/M fits 20–22.5 inches; L/XL fits 23–24.5 inches. Feed confirms both silver variants in stock at $140; do not use the gold variants."
+      }
+    },
+    {
+      "id": "p-2776c6bc82",
+      "title": "Silver Fringe R&R Jacket",
+      "url": "https://grittybelleboutique.com/products/silver-fringe-r-r-jacket?variant=42621922115780",
+      "priceCents": 7100,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-2776c6bc82.webp",
+      "cutout": "/products/p-2776c6bc82-cutout.png",
+      "merchantImage": "/products/price-tiers/p-2776c6bc82.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0608/9326/6116/files/1540C0A7-860E-40A1-B7D2-831A3C91A3E2.jpg?v=1700951893"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "XS",
+        "Small",
+        "Medium",
+        "Large",
+        "XL"
+      ],
+      "merchantId": "grittybelleboutique-com",
+      "tagSlugs": [
+        "silver",
+        "metallic",
+        "fringe",
+        "western-wear",
+        "moto"
+      ],
+      "description": "Silver zip-front moto jacket with chest fringe, notched lapels, zip pockets and snaps. Current feed confirms XS, Small, Medium, Large and XL at $71. Photo review confirms a metallic silver jacket under warm shop lighting; cool blue reflections show on sleeves. Gallery has two views of this same silver-only product; all variants are sizes, not colors. Existing reviewed product extraction p-2776c6bc82.jpg is visually clearer.",
+      "checkedAt": "2026-10-25T07:20:28.729826Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:20:28.729826Z",
+        "url": "https://grittybelleboutique.com/products/silver-fringe-r-r-jacket.js",
+        "notes": "Silver zip-front moto jacket with chest fringe, notched lapels, zip pockets and snaps. Current feed confirms XS, Small, Medium, Large and XL at $71. Photo review confirms a metallic silver jacket under warm shop lighting; cool blue reflections show on sleeves. Gallery has two views of this same silver-only product; all variants are sizes, not colors. Existing reviewed product extraction p-2776c6bc82.jpg is visually clearer."
+      }
+    },
+    {
+      "id": "p-47ca5a0d66",
+      "title": "Adult L/XL Silver Tinsel Fringe Jacket",
+      "url": "https://theoddassortment.com/products/adult-l-xl-silver-tinsel-fringe-jacket?variant=46101072937217",
+      "priceCents": 2499,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-47ca5a0d66.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0337/2243/3676/files/s-l1600_62b933d3-fe5a-43a1-b9e0-2eca9552a463.jpg?v=1741114817"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "L/XL"
+      ],
+      "merchantId": "theoddassortment-com",
+      "tagSlugs": [],
+      "description": "Adult KBW silver tinsel fringe costume jacket. This listing offers L/XL only; confirm body measurements. Allover tinsel is a disco interpretation, not a tailored western yoke.",
+      "checkedAt": "2026-10-25T07:20:28.729826Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:20:28.729826Z",
+        "url": "https://theoddassortment.com/products/adult-l-xl-silver-tinsel-fringe-jacket.js",
+        "notes": "Adult KBW silver tinsel fringe costume jacket. This listing offers L/XL only; confirm body measurements. Allover tinsel is a disco interpretation, not a tailored western yoke."
+      },
+      "merchantImage": "/products/price-tiers/p-47ca5a0d66.webp"
+    },
+    {
+      "id": "p-bbb1483f81",
+      "title": "Silver tinsel jacket",
+      "url": "https://ancosti.com/products/silver-tinsel-jacket?variant=47888578019611",
+      "priceCents": 10200,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-bbb1483f81.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0804/7099/9323/files/Silvertinseljacket5.jpg?v=1708171736"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "merchantId": "ancosti-com",
+      "tagSlugs": [],
+      "description": "Silver allover tinsel fringe; round neck, button placket and short straight cut. 100% polyester. S/M/L variants are in stock at $102, final sale. More expensive here describes price only, not proven quality.",
+      "checkedAt": "2026-10-25T07:20:28.729826Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:20:28.729826Z",
+        "url": "https://ancosti.com/products/silver-tinsel-jacket.js",
+        "notes": "Silver allover tinsel fringe; round neck, button placket and short straight cut. 100% polyester. S/M/L variants are in stock at $102, final sale. More expensive here describes price only, not proven quality."
+      },
+      "merchantImage": "/products/price-tiers/p-bbb1483f81.webp"
+    },
+    {
+      "id": "p-ba3ef9a46e",
+      "title": "Metallic Muse Satin Trouser in Silver",
+      "url": "https://thelocalgroup.shop/products/metallic-muse-satin-trouser-in-silver?variant=47754806853856",
+      "priceCents": 3900,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-ba3ef9a46e.webp",
+      "cutout": "/products/p-ba3ef9a46e-cutout.png",
+      "merchantImage": "/products/price-tiers/p-ba3ef9a46e.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0757/5483/2096/files/Screenshot_2025-10-11_at_10.55.58_PM.png?v=1780688888"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "merchantId": "thelocalgroup-shop",
+      "tagSlugs": [
+        "satin",
+        "silver",
+        "wide-leg",
+        "disco",
+        "cosmic"
+      ],
+      "description": "Fluid silver satin wide-leg pants with front pleats, button and zip fly. 100% polyester. S/M/L/XL in stock at $39. Satin sheen rather than high-shine foil; wide leg fits over boots.",
+      "checkedAt": "2026-10-25T07:20:28.729826Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:20:28.729826Z",
+        "url": "https://thelocalgroup.shop/products/metallic-muse-satin-trouser-in-silver.js",
+        "notes": "Fluid silver satin wide-leg pants with front pleats, button and zip fly. 100% polyester. S/M/L/XL in stock at $39. Satin sheen rather than high-shine foil; wide leg fits over boots."
+      }
+    },
+    {
+      "id": "p-9bbb0166a7",
+      "title": "Women’s 70’s Metallic Bell Bottoms — Silver",
+      "url": "https://shop.johnniebrocks.com/products/womens-70s-metallic-bell-bottoms?variant=42188986220683",
+      "priceCents": 2499,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-9bbb0166a7.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0598/0035/4955/files/vn8435juw4qrczxwtgjv.jpg?v=1712947664"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "- XS",
+        "- S/M"
+      ],
+      "merchantId": "shop-johnniebrocks-com",
+      "tagSlugs": [],
+      "description": "Underwraps high-waisted silver metallic stretch bell bottoms with elastic waistband. Correct silver photo visually reviewed against all three gallery colorways. Current feed confirms Silver XS and Silver S/M in stock at $24.99; L/XL is sold out. Replaces pale white-looking Bellissima pants after image QA.",
+      "checkedAt": "2026-10-25T07:20:28.729826Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:20:28.729826Z",
+        "url": "https://shop.johnniebrocks.com/products/womens-70s-metallic-bell-bottoms.js",
+        "notes": "Underwraps high-waisted silver metallic stretch bell bottoms with elastic waistband. Correct silver photo visually reviewed against all three gallery colorways. Current feed confirms Silver XS and Silver S/M in stock at $24.99; L/XL is sold out. Replaces pale white-looking Bellissima pants after image QA."
+      },
+      "merchantImage": "/products/price-tiers/p-9bbb0166a7.webp"
+    },
+    {
+      "id": "p-001ca783f4",
+      "title": "Metallic Bell Bottom Jean in Black Denim",
+      "url": "https://pretty-attitude.com/products/metallic-bell-bottom-jean-in-black-denim?variant=42453163933731",
+      "priceCents": 12000,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-001ca783f4.webp",
+      "cutout": "/products/p-001ca783f4-cutout.png",
+      "merchantImage": "/products/price-tiers/p-001ca783f4.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0940/5210/files/metallic-bell-bottoms-liv.jpg?v=1756259622"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "3",
+        "5",
+        "7",
+        "9",
+        "11",
+        "13",
+        "15"
+      ],
+      "merchantId": "pretty-attitude-com",
+      "tagSlugs": [
+        "foil-denim",
+        "bell-bottom",
+        "made-in-usa",
+        "metallic",
+        "flare"
+      ],
+      "description": "USA-made high-shine silver-black foil-coated denim bell bottoms. Darker than pure silver. Sizes 3/5/7/9/11/13/15 at 30, 32 and 34-inch inseams all confirm available at $120 in current feed.",
+      "checkedAt": "2026-10-25T07:20:28.729826Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:20:28.729826Z",
+        "url": "https://pretty-attitude.com/products/metallic-bell-bottom-jean-in-black-denim.js",
+        "notes": "USA-made high-shine silver-black foil-coated denim bell bottoms. Darker than pure silver. Sizes 3/5/7/9/11/13/15 at 30, 32 and 34-inch inseams all confirm available at $120 in current feed."
+      }
+    },
+    {
+      "id": "p-b399bab722",
+      "title": "RIVER01 - SILVER",
+      "url": "https://hotmiamishoes.com/products/river01-silver?variant=42152908292271",
+      "priceCents": 3499,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-b399bab722.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/2723/5426/products/river01-slv.png?v=1669171745"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "6",
+        "6.5",
+        "8.5"
+      ],
+      "merchantId": "hotmiamishoes-com",
+      "tagSlugs": [],
+      "description": "Silver rhinestone western ankle boots with pointed toe and block heel. Current feed confirms US 6, 6.5 and 8.5 in stock at $34.99. Limited size coverage; not suitable for other sizes.",
+      "checkedAt": "2026-10-25T07:20:28.729826Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:20:28.729826Z",
+        "url": "https://hotmiamishoes.com/products/river01-silver.js",
+        "notes": "Silver rhinestone western ankle boots with pointed toe and block heel. Current feed confirms US 6, 6.5 and 8.5 in stock at $34.99. Limited size coverage; not suitable for other sizes."
+      },
+      "merchantImage": "/products/price-tiers/p-b399bab722.webp"
+    },
+    {
+      "id": "p-68dc4caa64",
+      "title": "STARBURST LEATHER BOOT",
+      "url": "https://dingo1969.com/products/starburst-leather-boot-si?variant=49666872967458",
+      "priceCents": 7999,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-68dc4caa64.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0033/0707/7741/files/DI2248-Silver_2.png?v=1740588327"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "6",
+        "6.5",
+        "7",
+        "7.5",
+        "8",
+        "8.5",
+        "9",
+        "9.5",
+        "10",
+        "11"
+      ],
+      "merchantId": "dingo1969-com",
+      "tagSlugs": [],
+      "description": "Silver leather western boot with star inlays, snip toe, 9-inch shaft and 3-inch heel. Current feed confirms every offered size 6–11 (including half sizes through 9.5) in medium width at $79.99.",
+      "checkedAt": "2026-10-25T07:20:28.729826Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:20:28.729826Z",
+        "url": "https://dingo1969.com/products/starburst-leather-boot-si.js",
+        "notes": "Silver leather western boot with star inlays, snip toe, 9-inch shaft and 3-inch heel. Current feed confirms every offered size 6–11 (including half sizes through 9.5) in medium width at $79.99."
+      },
+      "merchantImage": "/products/price-tiers/p-68dc4caa64.webp"
+    },
+    {
+      "id": "p-be96576442",
+      "title": "Dingo Silver Dollar Sparkle Women's Boot DI570",
+      "url": "https://wildbillswestern.com/products/di570-silver-dollar-sparkle?variant=44216998559981",
+      "priceCents": 23999,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-be96576442.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0609/0889/6493/files/e8290256c0b6036578e57084a1cb28d4.png?v=1724443270"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "7",
+        "7.5",
+        "8",
+        "9",
+        "9.5",
+        "10"
+      ],
+      "merchantId": "wildbillswestern-com",
+      "tagSlugs": [],
+      "description": "Dingo Silver Dollar DI570 silver leather western boot with rhinestones, snip toe, 12-inch shaft, 2.5-inch heel. Current feed confirms medium-width sizes 7/7.5/8/9/9.5/10 at $239.99. Search-rendered HTML was six months old and contradicted current inventory; use current .js feed.",
+      "checkedAt": "2026-10-25T07:20:28.729826Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:20:28.729826Z",
+        "url": "https://wildbillswestern.com/products/di570-silver-dollar-sparkle.js",
+        "notes": "Dingo Silver Dollar DI570 silver leather western boot with rhinestones, snip toe, 12-inch shaft, 2.5-inch heel. Current feed confirms medium-width sizes 7/7.5/8/9/9.5/10 at $239.99. Search-rendered HTML was six months old and contradicted current inventory; use current .js feed."
+      },
+      "merchantImage": "/products/price-tiers/p-be96576442.webp"
+    },
+    {
+      "id": "p-dd6cb1a575",
+      "title": "Reveal Kojima Bandanna - Blue",
+      "url": "https://standardandstrange.com/products/reveal-kojima-bandanna-blue?variant=46119804108973",
+      "priceCents": 2500,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-dd6cb1a575.webp",
+      "cutout": "/products/p-dd6cb1a575-cutout.png",
+      "merchantImage": "/products/price-tiers/p-dd6cb1a575.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0352/5633/files/omotodenim-RevealKojimaBandanna-Blue-Flat-07.jpg?v=1785450722"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "One size"
+      ],
+      "merchantId": "standardandstrange-com",
+      "tagSlugs": [
+        "bandana",
+        "cotton",
+        "japanese-denim",
+        "printed",
+        "blue",
+        "local"
+      ],
+      "description": "Omoto 100% cotton, discharge-printed selvedge bandanna in blue. Soft lightweight poplin; one size. Current official feed in stock at $25.",
+      "checkedAt": "2026-10-25T07:20:28.729826Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:20:28.729826Z",
+        "url": "https://standardandstrange.com/products/reveal-kojima-bandanna-blue.js",
+        "notes": "Omoto 100% cotton, discharge-printed selvedge bandanna in blue. Soft lightweight poplin; one size. Current official feed in stock at $25."
+      }
+    },
+    {
+      "id": "p-0a49fa4bf2",
+      "title": "Buckaroo Blue | Silk Wild Rag | 19mm Solid Western Scarf",
+      "url": "https://cowtownwildrags.com/products/solid-buckaroo-blue-wild-rag?variant=47759561425061",
+      "priceCents": 7800,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-0a49fa4bf2.webp",
+      "cutout": "/products/p-0a49fa4bf2-cutout.png",
+      "merchantImage": "/products/price-tiers/p-0a49fa4bf2.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0595/2490/7173/files/Caribbean_Blue_Wild_Rag.png?v=1781368858"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "36\" Buckaroo Blue - Solid Silk Wild Rag"
+      ],
+      "merchantId": "cowtownwildrags-com",
+      "tagSlugs": [
+        "silk",
+        "wild-rag",
+        "western-wear",
+        "solid",
+        "blue"
+      ],
+      "description": "Solid 19mm 100% silk wild rag. $78 is specifically the 36-inch square; 42-inch is $84 and is not represented by this price. Blue with a teal cast, not pure cobalt.",
+      "checkedAt": "2026-10-25T07:20:28.729826Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:20:28.729826Z",
+        "url": "https://cowtownwildrags.com/products/solid-buckaroo-blue-wild-rag.js",
+        "notes": "Solid 19mm 100% silk wild rag. $78 is specifically the 36-inch square; 42-inch is $84 and is not represented by this price. Blue with a teal cast, not pure cobalt."
+      }
+    },
+    {
+      "id": "p-8c95a056a9",
+      "title": "Royal Blue Paisley Bandana",
+      "url": "https://wexpress.com/products/made-in-the-usa-royal-blue-paisley-bandana?variant=53458560418092",
+      "priceCents": 599,
+      "currency": "USD",
+      "image": "/products/price-tiers/p-8c95a056a9.webp",
+      "sourceImages": [
+        "https://cdn.shopify.com/s/files/1/0950/8166/0716/files/3507-0.jpg?v=1784663783"
+      ],
+      "availability": "in_stock",
+      "sizes": [
+        "One size"
+      ],
+      "merchantId": "wexpress-com",
+      "tagSlugs": [],
+      "description": "Royal blue cotton paisley bandana, made in USA, 22 x 22 inches. White/black print; brighter and closer to cobalt than the premium teal-blue silk option. Current feed in stock at $5.99.",
+      "checkedAt": "2026-10-25T07:20:28.729826Z",
+      "sourcing": {
+        "method": "built-in-web",
+        "checkedAt": "2026-10-25T07:20:28.729826Z",
+        "url": "https://wexpress.com/products/made-in-the-usa-royal-blue-paisley-bandana.js",
+        "notes": "Royal blue cotton paisley bandana, made in USA, 22 x 22 inches. White/black print; brighter and closer to cobalt than the premium teal-blue silk option. Current feed in stock at $5.99."
+      },
+      "merchantImage": "/products/price-tiers/p-8c95a056a9.webp"
+    }
+  ],
+  "merchants": [
+    {
+      "id": "eastnwestlabel-com",
+      "name": "eastnwest label",
+      "domain": "eastnwestlabel.com",
+      "url": "https://eastnwestlabel.com",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "pretty-attitude-com",
+      "name": "Pretty Attitude",
+      "domain": "pretty-attitude.com",
+      "url": "https://pretty-attitude.com",
+      "kind": "dtc",
+      "neighborhoodId": null
+    },
+    {
+      "id": "thelocalgroup-shop",
+      "name": "The Local Group Apparel",
+      "domain": "thelocalgroup.shop",
+      "url": "https://thelocalgroup.shop",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "cowtownwildrags-com",
+      "name": "Cowtown Wild Rags",
+      "domain": "cowtownwildrags.com",
+      "url": "https://cowtownwildrags.com",
+      "kind": "dtc",
+      "neighborhoodId": null
+    },
+    {
+      "id": "standardandstrange-com",
+      "name": "Standard & Strange",
+      "domain": "standardandstrange.com",
+      "url": "https://standardandstrange.com",
+      "kind": "boutique",
+      "neighborhoodId": "berk-west-berkeley"
+    },
+    {
+      "id": "grittybelleboutique-com",
+      "name": "Gritty Belle Boutique",
+      "domain": "grittybelleboutique.com",
+      "url": "https://grittybelleboutique.com",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "flashingblinkylights-com",
+      "name": "Flashing Blinky Lights",
+      "domain": "flashingblinkylights.com",
+      "url": "https://flashingblinkylights.com/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "toynk-com",
+      "name": "Toynk",
+      "domain": "toynk.com",
+      "url": "https://toynk.com/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "theoddassortment-com",
+      "name": "The Odd Assortment",
+      "domain": "theoddassortment.com",
+      "url": "https://theoddassortment.com/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "ancosti-com",
+      "name": "Ancosti",
+      "domain": "ancosti.com",
+      "url": "https://ancosti.com/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "hotmiamishoes-com",
+      "name": "Hot Miami Shoes",
+      "domain": "hotmiamishoes.com",
+      "url": "https://hotmiamishoes.com/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "dingo1969-com",
+      "name": "Dingo1969",
+      "domain": "dingo1969.com",
+      "url": "https://dingo1969.com/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "wildbillswestern-com",
+      "name": "Wild Bill’s Western Store",
+      "domain": "wildbillswestern.com",
+      "url": "https://wildbillswestern.com/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "wexpress-com",
+      "name": "Western Express",
+      "domain": "wexpress.com",
+      "url": "https://wexpress.com/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    },
+    {
+      "id": "shop-johnniebrocks-com",
+      "name": "Johnnie Brock’s",
+      "domain": "shop.johnniebrocks.com",
+      "url": "https://shop.johnniebrocks.com/",
+      "kind": "boutique",
+      "neighborhoodId": null
+    }
+  ],
+  "neighborhoods": [
+    {
+      "id": "sf-fisherman-s-wharf",
+      "name": "Fisherman's Wharf",
+      "city": "San Francisco",
+      "region": "Bay Area"
+    },
+    {
+      "id": "berk-west-berkeley",
+      "name": "West Berkeley",
+      "city": "Berkeley",
+      "region": "Bay Area"
+    }
+  ],
+  "tags": [
+    {
+      "slug": "silver",
+      "label": "Silver"
+    },
+    {
+      "slug": "metallic",
+      "label": "Metallic"
+    },
+    {
+      "slug": "cowboy-hat",
+      "label": "Cowboy Hat"
+    },
+    {
+      "slug": "western-wear",
+      "label": "Western Wear"
+    },
+    {
+      "slug": "white",
+      "label": "White"
+    },
+    {
+      "slug": "charms",
+      "label": "Charms"
+    },
+    {
+      "slug": "classic",
+      "label": "Classic"
+    },
+    {
+      "slug": "fringe",
+      "label": "Fringe"
+    },
+    {
+      "slug": "denim",
+      "label": "Denim"
+    },
+    {
+      "slug": "faux-leather",
+      "label": "Faux Leather"
+    },
+    {
+      "slug": "moto",
+      "label": "Moto"
+    },
+    {
+      "slug": "faux-suede",
+      "label": "Faux Suede"
+    },
+    {
+      "slug": "beige",
+      "label": "Beige"
+    },
+    {
+      "slug": "foil-denim",
+      "label": "Foil Denim"
+    },
+    {
+      "slug": "bell-bottom",
+      "label": "Bell Bottom"
+    },
+    {
+      "slug": "made-in-usa",
+      "label": "Made In Usa"
+    },
+    {
+      "slug": "flare",
+      "label": "Flare"
+    },
+    {
+      "slug": "straight-leg",
+      "label": "Straight Leg"
+    },
+    {
+      "slug": "boutique",
+      "label": "Boutique"
+    },
+    {
+      "slug": "satin",
+      "label": "Satin"
+    },
+    {
+      "slug": "wide-leg",
+      "label": "Wide Leg"
+    },
+    {
+      "slug": "disco",
+      "label": "Disco"
+    },
+    {
+      "slug": "cosmic",
+      "label": "Cosmic"
+    },
+    {
+      "slug": "stitched",
+      "label": "Stitched"
+    },
+    {
+      "slug": "cowgirl",
+      "label": "Cowgirl"
+    },
+    {
+      "slug": "embroidered",
+      "label": "Embroidered"
+    },
+    {
+      "slug": "block-heel",
+      "label": "Block Heel"
+    },
+    {
+      "slug": "boho",
+      "label": "Boho"
+    },
+    {
+      "slug": "black",
+      "label": "Black"
+    },
+    {
+      "slug": "star-studs",
+      "label": "Star Studs"
+    },
+    {
+      "slug": "pointed-toe",
+      "label": "Pointed Toe"
+    },
+    {
+      "slug": "silk",
+      "label": "Silk"
+    },
+    {
+      "slug": "wild-rag",
+      "label": "Wild Rag"
+    },
+    {
+      "slug": "solid",
+      "label": "Solid"
+    },
+    {
+      "slug": "blue",
+      "label": "Blue"
+    },
+    {
+      "slug": "paisley",
+      "label": "Paisley"
+    },
+    {
+      "slug": "bandana",
+      "label": "Bandana"
+    },
+    {
+      "slug": "cotton",
+      "label": "Cotton"
+    },
+    {
+      "slug": "japanese-denim",
+      "label": "Japanese Denim"
+    },
+    {
+      "slug": "made-to-order",
+      "label": "Made To Order"
+    },
+    {
+      "slug": "stetson",
+      "label": "Stetson"
+    },
+    {
+      "slug": "wool",
+      "label": "Wool"
+    },
+    {
+      "slug": "local",
+      "label": "Local"
+    },
+    {
+      "slug": "printed",
+      "label": "Printed"
+    },
+    {
+      "slug": "stars",
+      "label": "Stars"
+    }
+  ],
+  "provenance": {
+    "method": "manual-research",
+    "generatedAt": "2026-10-25T07:20:28.729826Z",
+    "notes": "Built-in web search and direct official merchant evidence. Three distinct relative price points per piece: $, $$, $$$. Prices exclude shipping/tax; stock is variant-specific and delivery is unconfirmed. See docs/sourcing/price-tiers/cosmic-cowboy.json.",
+    "priceTiers": true
+  }
+}
