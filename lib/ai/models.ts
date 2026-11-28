@@ -22,6 +22,9 @@ export const openaiMirrorReasoningModel = () => process.env.OPENAI_MIRROR_REASON
 export const openaiLiveVoiceModel = () => process.env.OPENAI_LIVE_MODEL || "gpt-live-1";
 export const openaiImageModel = () => process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.5-flare";
 
+// Gemini Live voice stylist, selected with LIVE_VOICE_PROVIDER=gemini.
+export const GEMINI_LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || "gemini-3.8-live";
+
 // fal / Decart live video mirror.
 export const VIDEO_MODEL = "decart/lucy-2-5/realtime";
 
