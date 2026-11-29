@@ -113,6 +113,18 @@ session stops after three minutes. Token expiry alone does not terminate a runni
 three-minute limit is client-side, not a provider-enforced spending cap.
 
 The interface marks video live only after the video element begins playing.
+A connected phone fills the main stage before startup and during recovery. That
+view is labeled **original view**, never a generated costume result. The generated
+preview takes its place only after playback starts. Phone pairing and video
+generation remain separate connections; a provider failure does not require
+another QR scan.
+
+The pinned Lucy extension drops its provider error-frame reason. A small adapter
+reads that frame before the extension handles it, classifies known errors, and
+keeps the existing SDK's signaling and cleanup. Unknown failures remain generic;
+they are not labeled as capacity failures. Logs contain category and attempt
+count only, without raw provider messages or signaling credentials.
+
 A control send confirms only that an outfit request was sent. The fal extension
 does not expose a garment-render acknowledgement. Neither an SDK send nor a
 returned frame proves that the latest garment is visibly correct.
@@ -130,6 +142,22 @@ connection ends after three minutes and restarts explicitly.
 See [current session behavior](./mirror-session-limits.md).
 
 ## Reproduce the real-provider test
+
+Verify injected provider failures with real phone-to-desktop WebRTC media:
+
+```sh
+PHONE_BASE_URL=http://localhost:3026 node scripts/verify-mirror-recovery.mjs
+```
+
+Verify recovery through two injected signaling failures into actual generated
+video and GPT Live, using synthetic camera and microphone input:
+
+```sh
+PHONE_BASE_URL=http://localhost:3026 PHONE_PROVIDER_E2E=1 PHONE_SKIP_PHOTO=1 PHONE_RECOVERY_E2E=1 node scripts/verify-phone-camera.mjs
+```
+
+The second command spends provider credits. Neither test establishes physical
+iPhone/Safari behavior or connectivity across networks that require TURN.
 
 Check the actual reference routes without paid inference or camera access:
 

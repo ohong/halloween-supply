@@ -5,6 +5,7 @@ import type { CostumeView } from "@/lib/types";
 import type { MirrorCatalogContext, MirrorCatalogLook, MirrorCommand, MirrorOutfit, MirrorStatus, VisualFeedbackMode } from "./types";
 import { commandFromAnswers, mergeCatalogCommand, focusQuestion, needsBudget, needsCatalog, needsPreview, requestedVisualFeedback, outfitQuestions, outfitSnapshot, type DecisionAnswer } from "./voice-decisions";
 import { readMirrorResponse } from "./read-response";
+import { catalogFilterAnswers, type CatalogFilterAnswers } from "./catalog-filters";
 import { recordMirrorTiming } from "./timing";
 
 export type VoiceActivity = "listening" | "thinking" | "speaking";
@@ -50,7 +51,7 @@ type Session = {
   transcript: { user: string; assistant: string; lastInputEnd: number; lastOutputEnd: number; turns: Record<"user" | "assistant", string> };
 };
 
-export async function sendMirrorCommand(input: { costumeSlug: string; outfit: MirrorOutfit; text: string; budgetOnly?: boolean; catalogOnly?: boolean; previewOnly?: boolean; catalogContext?: MirrorCatalogContext }, signal?: AbortSignal): Promise<MirrorCommand> {
+export async function sendMirrorCommand(input: { costumeSlug: string; outfit: MirrorOutfit; text: string; budgetOnly?: boolean; catalogOnly?: boolean; previewOnly?: boolean; catalogContext?: MirrorCatalogContext; filters?: CatalogFilterAnswers }, signal?: AbortSignal): Promise<MirrorCommand> {
   const startedAt = performance.now();
   const response = await fetch("/api/live-mirror/command", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input), signal,
@@ -360,6 +361,7 @@ export function useLiveVoice(options: VoiceOptions) {
         finishDecision(delegationId);
         syncOutfit(session, { delegationId, content: "The shopper changed the outfit manually while that request was processing. The older voice change was not applied. Ask whether they still want it." }); return;
       }
+      const decidedAt = performance.now();
       let command = commandFromAnswers(answers, latest.current.costume, latest.current.outfit, session.catalog);
       const visualMode = requestedVisualFeedback(answers);
       try {
@@ -373,29 +375,50 @@ export function useLiveVoice(options: VoiceOptions) {
           setError(null);
         }
         if (!visualMode) {
-          // Preserve one state commit and one Undo entry for the full request.
-          // Independent lookups run together; none runs against a replaced look.
+          // A look switch or undo replaces the whole outfit, so preview edits and
+          // catalog matches for the old outfit no longer apply.
           const switching = command.actions.some(action => action.type === "try_look" || action.type === "undo");
-          const base = { costumeSlug: latest.current.costume.costume.slug, outfit: latest.current.outfit, text: delegated?.text || session.transcript.user };
-          const signal = AbortSignal.any([session.controller.signal, session.decisionController!.signal]);
-          const [preview, found, extra] = await Promise.all([
-            needsPreview(answers) && !switching ? sendMirrorCommand({ ...base, previewOnly: true }, signal) : null,
-            needsCatalog(answers) && !switching ? sendMirrorCommand({ ...base, catalogOnly: true, catalogContext: latest.current.catalogContext }, signal) : null,
-            needsBudget(answers) && !command.actions.some(action => action.type === "undo") ? sendMirrorCommand({ ...base, budgetOnly: true }, signal) : null,
-          ]);
-          if (!current() || session.latestDelegation !== delegationId) return;
-          if (delegated && delegated.snapshot !== voiceSnapshot(latest.current)) {
-            syncOutfit(session, { delegationId, content: "The shopper changed the look while that request was processing. No older changes were applied. Ask whether they still want it." }); return;
+          const wantPreview = needsPreview(answers) && !switching;
+          const wantCatalog = needsCatalog(answers) && !switching;
+          const wantBudget = needsBudget(answers) && !command.actions.some(action => action.type === "undo");
+          if (delegated) command.timing = { startedAt: delegated.startedAt, mode: "voice" };
+          // Apply the Decisions answer now; only a preview edit may still replace its selections.
+          const applied = !wantPreview && command.actions.length ? command.actions.length : 0;
+          if (applied) await latest.current.onCommand(command);
+          console.info("[mirror-voice]", { applied, appliedMs: Math.round(performance.now() - decidedAt), followUp: [wantPreview && "preview", wantCatalog && "catalog", wantBudget && "budget"].filter(Boolean) });
+          if (wantPreview || wantCatalog || wantBudget) {
+            if (applied) await new Promise(resolve => setTimeout(resolve, 80));
+            if (!current() || session.latestDelegation !== delegationId) return;
+            const snapshot = voiceSnapshot(latest.current);
+            // Preview, catalog and budget are independent model calls; run them
+            // together so a multi-part request costs one round trip, not three.
+            const base = { costumeSlug: latest.current.costume.costume.slug, outfit: latest.current.outfit, text: delegated?.text || session.transcript.user };
+            const signal = AbortSignal.any([session.controller.signal, session.decisionController!.signal]);
+            const [preview, found, extra] = await Promise.all([
+              wantPreview ? sendMirrorCommand({ ...base, previewOnly: true }, signal) : null,
+              wantCatalog ? sendMirrorCommand({ ...base, catalogOnly: true, catalogContext: latest.current.catalogContext, filters: catalogFilterAnswers(answers) }, signal) : null,
+              wantBudget ? sendMirrorCommand({ ...base, budgetOnly: true }, signal) : null,
+            ]);
+            if (!current() || session.latestDelegation !== delegationId) return;
+            if ((preview || found || extra) && snapshot !== voiceSnapshot(latest.current)) {
+              syncOutfit(session, { delegationId, content: "The shopper changed the look while that request was processing. No older changes were applied. Ask whether they still want it." }); return;
+            }
+            if (preview) command = { ...preview, actions: [...command.actions.filter(action => action.type !== "select" || !preview.actions.some(edit => "pieceId" in edit && edit.pieceId === action.pieceId)), ...preview.actions] };
+            if (found) command = mergeCatalogCommand(command, found);
+            if (extra && !command.requiresClarification) command = { ...command, actions: [...command.actions.filter(action => applied || action.type !== "cheapest"), ...extra.actions] };
+            if (delegated) {
+              recordMirrorTiming("parse", delegated.startedAt, "voice");
+              command.timing = { startedAt: delegated.startedAt, mode: "voice" };
+            }
+            // Actions applied above come first in the merged command; send only the rest.
+            const rest = { ...command, actions: command.actions.slice(applied) };
+            if (rest.actions.length || rest.catalogResults || rest.message) await latest.current.onCommand(rest);
+            console.info("[mirror-voice]", { followUpMs: Math.round(performance.now() - decidedAt) });
+          } else {
+            if (delegated) recordMirrorTiming("parse", delegated.startedAt, "voice");
+            if (!applied && command.message) await latest.current.onCommand(command);
           }
-          if (preview) command = { ...preview, actions: [...command.actions.filter(action => action.type !== "select" || !preview.actions.some(edit => "pieceId" in edit && edit.pieceId === action.pieceId)), ...preview.actions] };
-          if (found) command = mergeCatalogCommand(command, found);
-          if (extra && !command.requiresClarification) command = { ...command, actions: [...command.actions.filter(action => action.type !== "cheapest"), ...extra.actions] };
-        }
-        if (delegated) {
-          recordMirrorTiming("parse", delegated.startedAt, "voice");
-          command.timing = { startedAt: delegated.startedAt, mode: "voice" };
-        }
-        if (command.actions.length || command.catalogResults || command.message) await latest.current.onCommand(command);
+        } else if (command.actions.length || command.catalogResults || command.message) await latest.current.onCommand(command);
         after(session, () => {
           if (!current() || (delegated && delegated.sourceSequence !== session.sourceSequence)) return;
           syncOutfit(session, { delegationId, content: visualMode

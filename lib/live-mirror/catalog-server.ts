@@ -6,6 +6,7 @@ import { getCostume } from "@/lib/catalog/queries";
 import type { MirrorCatalogContext, MirrorCatalogLook, MirrorCatalogMatch, MirrorCommand, MirrorOutfit, MirrorAction } from "./types";
 import { mixMirrorPieces } from "./mixed-outfit";
 import { COLORS, MATERIALS, PRICE_CEILINGS, STYLES, filterCandidates, matchTags, type CatalogFilters } from "./catalog-tags";
+import { catalogCategories, type CatalogFilterAnswers, type CatalogFilterName } from "./catalog-filters";
 import { outfitSnapshot, type DecisionQuestion } from "./voice-decisions";
 import { voiceOpenAI, VoiceError } from "./voice-server";
 import type { CostumeView } from "@/lib/types";
@@ -67,7 +68,7 @@ const choiceQuestion = (name: string, instructions: string, choices: DecisionQue
 
 /** Stage A reads the request into filters; code narrows the inventory; Stage B picks from the small remainder. */
 export async function searchMirrorInventory(inventory: Awaited<ReturnType<typeof readMirrorInventory>>, costume: CostumeView, outfit: MirrorOutfit,
-  text: string, previous: MirrorCatalogContext | undefined, signal: AbortSignal): Promise<MirrorCommand> {
+  text: string, previous: MirrorCatalogContext | undefined, signal: AbortSignal, prefilled?: CatalogFilterAnswers): Promise<MirrorCommand> {
   if (!inventory.matches.length) throw new VoiceError(503, "The costume catalog is unavailable. Please try again.");
   const entries: Entry[] = inventory.matches.map((match, index) => ({ key: `m${index}`, match }));
   const byKey = new Map(entries.map(entry => [entry.key, entry]));
@@ -76,20 +77,18 @@ export async function searchMirrorInventory(inventory: Awaited<ReturnType<typeof
     if (!entry) throw new VoiceError(409, "A previous search result changed. Search for that item again.");
     return entry;
   }) ?? [];
-  const categories = new Map<string, { pieceIds: Set<string>; names: Set<string> }>();
-  for (const look of inventory.looks) for (const piece of look.pieces) {
-    // Catalog rows spell the same category with different capitalization.
-    const name = piece.category.trim().toLowerCase();
-    const group = categories.get(name) ?? { pieceIds: new Set(), names: new Set() };
-    group.pieceIds.add(piece.id); group.names.add(piece.name); categories.set(name, group);
-  }
+  const categories = catalogCategories(inventory.looks);
   const pick = <T extends string>(value: string | undefined, allowed: readonly T[]) => allowed.find(item => item === value);
   const lease = guard.acquire();
   if (lease === "disabled") throw new VoiceError(503, UNAVAILABLE);
   if (lease === "busy") throw new VoiceError(429, "Catalog search is busy. Please try again shortly.");
   try {
     const previousList = previousEntries.map(({ match }, index) => `#${index + 1} ${match.option.product.title} (${match.costumeName} / ${match.pieceName})`);
-    const filterAnswers = await decide(decisionInput(text, { currentOutfit: outfitSnapshot(costume, outfit), previousQuery: previous?.query, previousResults: previousList }), [
+    const filterStarted = performance.now();
+    // The voice and command Decisions calls already answer the single-item filter
+    // questions. Additions still need this call for per-item counts and categories.
+    const answered = prefilled?.catalog_intent && prefilled.catalog_intent !== "add" ? prefilled : null;
+    const filterAnswers = answered ? (name: string) => answered[`catalog_${name}` as CatalogFilterName] : await decide(decisionInput(text, { currentOutfit: outfitSnapshot(costume, outfit), previousQuery: previous?.query, previousResults: previousList }), [
       choiceQuestion("intent", "What does the LATEST request want? show: find, list or browse products. add: add, use, swap or borrow a product into the CURRENT outfit, including 'try the second one' or 'use those boots'. switch: explicitly switch to a WHOLE different costume. explain: a question needing prose, such as comparing products, materials, sizes, merchants or stock details.", [
         { value: "show", description: "Find, list or browse products." }, { value: "add", description: "Put a product into the current outfit." },
         { value: "switch", description: "Switch to a whole different costume." }, { value: "explain", description: "Answer a question about products." }]),
@@ -107,6 +106,7 @@ export async function searchMirrorInventory(inventory: Awaited<ReturnType<typeof
       choiceQuestion("scope", "Where should results come from? other_costumes when the request says other, different or another costume; this_costume when it says only this look; otherwise any.", [
         { value: "any" }, { value: "other_costumes", description: "Exclude the current costume." }, { value: "this_costume", description: "Only the current costume." }]),
     ], signal);
+    const filterMs = Math.round(performance.now() - filterStarted);
     const intent = pick(filterAnswers("intent"), ["show", "add", "switch", "explain"] as const) ?? "show";
     const requestedMixes = Number(filterAnswers("mix_count"));
     const mixCount = Number.isInteger(requestedMixes) && requestedMixes >= 1 && requestedMixes <= maximumMixes ? requestedMixes : 0;
@@ -257,6 +257,7 @@ export async function searchMirrorInventory(inventory: Awaited<ReturnType<typeof
         actions = mixes;
       }
     } catch (error) { editError = error instanceof Error ? error.message : "That combination could not be applied."; }
+    console.info("[mirror-catalog]", JSON.stringify({ intent, prefilled: Boolean(answered), candidates: candidates.length, filterMs, selectMs: Math.round(performance.now() - filterStarted) - filterMs }));
     return {
       ...(intent === "add" && !actions.length ? { requiresClarification: true as const } : {}),
       actions: editError ? [] : actions.length ? actions : tried && tried.option.product.availability !== "out_of_stock" ? [{ type: "try_look", costumeSlug: tried.costumeSlug, selection: { [tried.pieceId]: tried.productId } }] : [],
