@@ -3,32 +3,36 @@ flowchart LR
   shopper(["Shopper's browser<br/>/screenshot page"])
 
   subgraph vercel["Vercel (Next.js 16)"]
-    route["/api/screenshot-costume<br/>agent loop + trace stream"]
+    route["/api/screenshot-costume<br/>SCREENSHOT_VISION=luna (default) | opencv<br/>agent loop + trace stream"]
     checkout["Cart + Stripe Checkout<br/>(shopper confirms)"]
   end
+
+  openai["OpenAI gpt-6-luna<br/>decompose (fallback), labelSegments,<br/>photo check"]
 
   subgraph web["Merchant search"]
     firecrawl["Firecrawl web + image search<br/>merchant pages"]
   end
 
-  subgraph aws["AWS us-east-1"]
+  subgraph aws["AWS (scripts on unmerged oh-cv-aws branch)"]
     cf["CloudFront<br/>HTTPS, no caching"]
-    subgraph ec2["EC2 c8g.xlarge, Graviton4 (arm64)"]
-      cool[("COOL AMI<br/>/opt/cool: OpenCV build<br/>for Graviton4")]
+    subgraph ec2["EC2 Graviton (measured: t4g.small, stock OpenCV)"]
+      cool[("Planned: COOL AMI<br/>/opt/cool OpenCV build<br/>(not measured)")]
       svc["Vision service container<br/>FastAPI + OpenCV 5 cv2.dnn"]
     end
     ecr[("ECR<br/>halloween-vision image")]
     ssm[("SSM Parameter Store<br/>VISION_SERVICE_TOKEN")]
-    cw[("CloudWatch<br/>logs, metrics, dashboard")]
+    cw[("CloudWatch<br/>logs, metrics")]
   end
 
   stripe["Stripe"]
 
   shopper -- "screenshot (multipart, ≤4 MB)" --> route
   route -- "NDJSON events: candidate, piece, trace" --> shopper
-  route -- "POST /v1/analyze, /v1/match<br/>base64 JSON + Bearer token" --> cf
+  route -- "opencv mode: POST /v1/analyze, /v1/match<br/>base64 JSON + Bearer token" --> cf
   cf -- "HTTP :8080, CloudFront<br/>prefix list only" --> svc
-  route -- "queries from OpenCV pieces" --> firecrawl
+  route -- "image + crops" --> openai
+  openai -- "labels, queries, verdicts" --> route
+  route -- "search queries" --> firecrawl
   firecrawl -- "offers + product photos" --> route
   cool -. "mounted read-only,<br/>imported as cv2" .-> svc
   ecr -. "image pull at boot" .-> svc
@@ -40,13 +44,16 @@ flowchart LR
   subgraph legend["Legend"]
     direction TB
     l1["OpenCV 5 perception"]
-    l2["COOL"]
+    l2["COOL (planned)"]
     l3["AWS service"]
+    l4["Language model"]
   end
 
   classDef opencv fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
   classDef awsnode fill:#fff3e0,stroke:#e65100,color:#bf360c
-  classDef cool fill:#ede7f6,stroke:#4527a0,color:#311b92
+  classDef cool fill:#ede7f6,stroke:#4527a0,color:#311b92,stroke-dasharray:4 3
+  classDef llm fill:#fce4ec,stroke:#ad1457,color:#880e4f
   class svc,l1 opencv
   class cool,l2 cool
   class cf,ecr,ssm,cw,l3 awsnode
+  class openai,l4 llm

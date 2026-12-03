@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "providers": {
+    "cloudflare": {
+      "name": "Cloudflare"
+    }
+  },
+  "resources": {
+    "halloween-domain": {
+      "livemode": true,
+      "name": "halloween-domain",
+      "providerName": "Cloudflare",
+      "serviceId": "registrar:domain"
+    }
+  }
+}

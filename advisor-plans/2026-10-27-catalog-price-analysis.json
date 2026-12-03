@@ -1,0 +1,331 @@
+{
+  "preparedDatePacific": "2026-10-27",
+  "sourceCommit": "2062f165f397ff8d8a9cf5fbeb908e0561e9068b",
+  "method": "Read bundled data/costumes JSON from the production commit. Include every component; choose the lowest non-out-of-stock listed offer per component. Default uses lowest rank. Unknown stock remains included. Deduplicate product counts by ID. No live merchant requests or shopper size selections.",
+  "limits": [
+    "Merchandise subtotals exclude shipping and tax.",
+    "Bundle facts can differ from the live database.",
+    "Unknown stock is not verified availability.",
+    "Owned basics are not excluded from these totals."
+  ],
+  "summary": {
+    "costumes": 50,
+    "components": 242,
+    "productReferences": 726,
+    "uniqueProducts": 470,
+    "minimumSubtotalMedianCents": 17186.0,
+    "defaultSubtotalMedianCents": 35399.5,
+    "completeSetsAtMost100Dollars": 4,
+    "availability": {
+      "in_stock": 458,
+      "unknown": 12
+    },
+    "bundledCheckedDays": {
+      "2026-10-25": 341,
+      "2026-10-27": 88,
+      "2026-10-26": 41
+    }
+  },
+  "costumes": [
+    {
+      "costume": "art-deco-robot",
+      "components": 4,
+      "minimumSubtotalCents": 8238,
+      "defaultSubtotalCents": 22189
+    },
+    {
+      "costume": "roller-disco",
+      "components": 3,
+      "minimumSubtotalCents": 8857,
+      "defaultSubtotalCents": 9557
+    },
+    {
+      "costume": "walking-thundercloud",
+      "components": 5,
+      "minimumSubtotalCents": 9042,
+      "defaultSubtotalCents": 13348
+    },
+    {
+      "costume": "queen-of-hearts",
+      "components": 3,
+      "minimumSubtotalCents": 9795,
+      "defaultSubtotalCents": 34998
+    },
+    {
+      "costume": "cosmic-cowboy",
+      "components": 5,
+      "minimumSubtotalCents": 10095,
+      "defaultSubtotalCents": 48899
+    },
+    {
+      "costume": "lava-lamp",
+      "components": 4,
+      "minimumSubtotalCents": 10397,
+      "defaultSubtotalCents": 24598
+    },
+    {
+      "costume": "venus-flytrap",
+      "components": 5,
+      "minimumSubtotalCents": 10648,
+      "defaultSubtotalCents": 25348
+    },
+    {
+      "costume": "stained-glass-angel",
+      "components": 4,
+      "minimumSubtotalCents": 10894,
+      "defaultSubtotalCents": 19494
+    },
+    {
+      "costume": "phoenix-rising",
+      "components": 4,
+      "minimumSubtotalCents": 11797,
+      "defaultSubtotalCents": 25898
+    },
+    {
+      "costume": "escaped-masterpiece",
+      "components": 4,
+      "minimumSubtotalCents": 12847,
+      "defaultSubtotalCents": 29643
+    },
+    {
+      "costume": "candy-corn-sorceress",
+      "components": 4,
+      "minimumSubtotalCents": 13191,
+      "defaultSubtotalCents": 35799
+    },
+    {
+      "costume": "silent-film-star",
+      "components": 5,
+      "minimumSubtotalCents": 13234,
+      "defaultSubtotalCents": 30280
+    },
+    {
+      "costume": "coral-mermaid",
+      "components": 5,
+      "minimumSubtotalCents": 14078,
+      "defaultSubtotalCents": 41305
+    },
+    {
+      "costume": "retro-astronaut",
+      "components": 6,
+      "minimumSubtotalCents": 14188,
+      "defaultSubtotalCents": 19551
+    },
+    {
+      "costume": "pop-art-comic",
+      "components": 3,
+      "minimumSubtotalCents": 14395,
+      "defaultSubtotalCents": 30499
+    },
+    {
+      "costume": "phantom-opera",
+      "components": 5,
+      "minimumSubtotalCents": 14738,
+      "defaultSubtotalCents": 53005
+    },
+    {
+      "costume": "headless-horseman",
+      "components": 3,
+      "minimumSubtotalCents": 14995,
+      "defaultSubtotalCents": 21990
+    },
+    {
+      "costume": "fortune-teller",
+      "components": 4,
+      "minimumSubtotalCents": 15693,
+      "defaultSubtotalCents": 32911
+    },
+    {
+      "costume": "pumpkin-harlequin",
+      "components": 6,
+      "minimumSubtotalCents": 15876,
+      "defaultSubtotalCents": 25277
+    },
+    {
+      "costume": "haunted-bellhop",
+      "components": 5,
+      "minimumSubtotalCents": 15996,
+      "defaultSubtotalCents": 31295
+    },
+    {
+      "costume": "jellyfish-bloom",
+      "components": 5,
+      "minimumSubtotalCents": 15997,
+      "defaultSubtotalCents": 32398
+    },
+    {
+      "costume": "deep-sea-diver",
+      "components": 4,
+      "minimumSubtotalCents": 16288,
+      "defaultSubtotalCents": 28757
+    },
+    {
+      "costume": "velvet-vampire",
+      "components": 5,
+      "minimumSubtotalCents": 16634,
+      "defaultSubtotalCents": 57910
+    },
+    {
+      "costume": "forest-sprite",
+      "components": 5,
+      "minimumSubtotalCents": 16793,
+      "defaultSubtotalCents": 26687
+    },
+    {
+      "costume": "candy-automaton",
+      "components": 3,
+      "minimumSubtotalCents": 16981,
+      "defaultSubtotalCents": 32188
+    },
+    {
+      "costume": "alien-botanist",
+      "components": 5,
+      "minimumSubtotalCents": 17391,
+      "defaultSubtotalCents": 28357
+    },
+    {
+      "costume": "woodland-mushroom",
+      "components": 5,
+      "minimumSubtotalCents": 17524,
+      "defaultSubtotalCents": 50598
+    },
+    {
+      "costume": "autumn-scarecrow",
+      "components": 6,
+      "minimumSubtotalCents": 17640,
+      "defaultSubtotalCents": 39148
+    },
+    {
+      "costume": "ice-empress",
+      "components": 5,
+      "minimumSubtotalCents": 19193,
+      "defaultSubtotalCents": 33293
+    },
+    {
+      "costume": "velvet-ringmaster",
+      "components": 5,
+      "minimumSubtotalCents": 19442,
+      "defaultSubtotalCents": 40526
+    },
+    {
+      "costume": "moon-moth",
+      "components": 5,
+      "minimumSubtotalCents": 19597,
+      "defaultSubtotalCents": 35000
+    },
+    {
+      "costume": "mad-tea-hatter",
+      "components": 5,
+      "minimumSubtotalCents": 19671,
+      "defaultSubtotalCents": 54090
+    },
+    {
+      "costume": "linen-ghost",
+      "components": 5,
+      "minimumSubtotalCents": 20149,
+      "defaultSubtotalCents": 76660
+    },
+    {
+      "costume": "snow-owl",
+      "components": 6,
+      "minimumSubtotalCents": 20330,
+      "defaultSubtotalCents": 60324
+    },
+    {
+      "costume": "masquerade-sun-king",
+      "components": 5,
+      "minimumSubtotalCents": 20598,
+      "defaultSubtotalCents": 36799
+    },
+    {
+      "costume": "labyrinth-faun",
+      "components": 5,
+      "minimumSubtotalCents": 20913,
+      "defaultSubtotalCents": 44197
+    },
+    {
+      "costume": "enchanted-jester",
+      "components": 6,
+      "minimumSubtotalCents": 21129,
+      "defaultSubtotalCents": 34461
+    },
+    {
+      "costume": "midnight-pirate",
+      "components": 6,
+      "minimumSubtotalCents": 21675,
+      "defaultSubtotalCents": 45490
+    },
+    {
+      "costume": "starlight-witch",
+      "components": 5,
+      "minimumSubtotalCents": 22395,
+      "defaultSubtotalCents": 66300
+    },
+    {
+      "costume": "garden-beekeeper",
+      "components": 5,
+      "minimumSubtotalCents": 23554,
+      "defaultSubtotalCents": 41598
+    },
+    {
+      "costume": "storm-chaser",
+      "components": 5,
+      "minimumSubtotalCents": 23595,
+      "defaultSubtotalCents": 38799
+    },
+    {
+      "costume": "celestial-sorcerer",
+      "components": 4,
+      "minimumSubtotalCents": 23794,
+      "defaultSubtotalCents": 34084
+    },
+    {
+      "costume": "disco-phantom",
+      "components": 5,
+      "minimumSubtotalCents": 24393,
+      "defaultSubtotalCents": 49638
+    },
+    {
+      "costume": "dragon-rider",
+      "components": 5,
+      "minimumSubtotalCents": 24933,
+      "defaultSubtotalCents": 40938
+    },
+    {
+      "costume": "haunted-prom-queen",
+      "components": 4,
+      "minimumSubtotalCents": 25111,
+      "defaultSubtotalCents": 58015
+    },
+    {
+      "costume": "clockwork-aviator",
+      "components": 6,
+      "minimumSubtotalCents": 27629,
+      "defaultSubtotalCents": 57633
+    },
+    {
+      "costume": "rose-garden-queen",
+      "components": 6,
+      "minimumSubtotalCents": 30759,
+      "defaultSubtotalCents": 66889
+    },
+    {
+      "costume": "raven-scholar",
+      "components": 6,
+      "minimumSubtotalCents": 32525,
+      "defaultSubtotalCents": 62376
+    },
+    {
+      "costume": "desert-alchemist",
+      "components": 7,
+      "minimumSubtotalCents": 35813,
+      "defaultSubtotalCents": 63292
+    },
+    {
+      "costume": "victorian-detective",
+      "components": 6,
+      "minimumSubtotalCents": 46883,
+      "defaultSubtotalCents": 75380
+    }
+  ]
+}

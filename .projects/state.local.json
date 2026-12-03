@@ -1,0 +1,37 @@
+{
+  "version": 4,
+  "project": {
+    "catalog": "prod",
+    "initializedAt": "2026-10-24T20:01:10.243Z",
+    "merchantDisplayName": null,
+    "merchantId": "acct_1EIUJTIBnfILku1P",
+    "projectId": "project_61VdZ5C3mi5TT1qqn16OvUXCPfSQdZgKn7w9lQ5RYOWe",
+    "projectName": "halloween-supply"
+  },
+  "providers": {
+    "cloudflare": {
+      "accountRequestId": "fprvcnn_61V0XiS1cOsPsDE2X16OvUXCPfSQdZgKn7w9lQ5RYBge",
+      "configuration": {},
+      "linkedAt": "2026-07-09T04:40:24.565Z",
+      "providerId": "prvdr_61UQRSWMdrciFdBNs5Ipc",
+      "providerName": "Cloudflare",
+      "redirectUrl": null,
+      "requestedAt": "2026-07-09T04:40:24.565Z",
+      "status": "complete"
+    }
+  },
+  "resources": {
+    "halloween-domain": {
+      "configuration": {},
+      "createdAt": "2026-10-24T20:01:59.516Z",
+      "lastRevealedAt": "2026-10-24T20:01:59.708Z",
+      "lastStatus": "complete",
+      "livemode": true,
+      "name": "halloween-domain",
+      "providerId": "prvdr_61UQRSWMdrciFdBNs5Ipc",
+      "providerName": "Cloudflare",
+      "resourceId": "fres_61VdZ5PNUwbeJ6Sez16OvUXCPfSQdZgKn7w9lQ5RY0KO",
+      "serviceId": "registrar:domain"
+    }
+  }
+}
