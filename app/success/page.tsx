@@ -102,7 +102,7 @@ async function OrderDetails({ searchParams }: SuccessProps) {
             ) : null}
 
             <p style={{ color: "#666", marginTop: 32, lineHeight: 1.5 }}>
-              Our concierge will order each piece from its shop. Pieces may arrive separately. Delivery by October 31 is not guaranteed.
+              Our concierge will order each piece from its shop. Pieces may arrive separately. Arrival by your event date is not guaranteed.
             </p>
           </>
         )}
