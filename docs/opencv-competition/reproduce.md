@@ -1,6 +1,6 @@
 # Reproduce
 
-This page rebuilds the OpenCV 5 vision service, runs the storefront against it, deploys it to AWS Graviton with COOL, and reruns the evaluation and benchmark. Each command matches the committed scripts; steps that cannot run yet say so.
+This page rebuilds the OpenCV 5 vision service and runs the storefront against it. The AWS deployment, the evaluation and the COOL benchmark are not on `main`; section 3 says where each one stands.
 
 ## Pinned versions
 
@@ -8,14 +8,13 @@ This page rebuilds the OpenCV 5 vision service, runs the storefront against it, 
 |---|---|---|
 | Python | 3.12 | `vision/.python-version`, `vision/pyproject.toml` |
 | OpenCV (stock build) | `opencv-python-headless==5.0.0.93` | `vision/pyproject.toml`, `vision/uv.lock` |
-| OpenCV (COOL build) | "Cloud Optimized OpenCV For AWS Graviton4" AMI, Python 3.12 bindings under `/opt/cool` | `infra/30-instance.sh` |
+| OpenCV (COOL build) | "Cloud Optimized OpenCV For AWS Graviton4" AMI, Python 3.12 bindings under `/opt/cool` | `vision/Dockerfile.cool` (expects the mount) |
 | FastAPI, uvicorn, numpy | see lockfile | `vision/uv.lock` |
 | Models | SegFormer-B2 clothes (ONNX), CLIP ViT-B/32 image encoder (ONNX) | `vision/scripts/fetch_models.py`: pinned Hugging Face revisions (`mattmdjaga/segformer_b2_clothes`, `Xenova/clip-vit-base-patch32`) with SHA-256 checks |
 | Bun | 1.3.3 | `package.json` (`packageManager`) |
 | Next.js | 16.4.3 | `package.json` |
-| AWS CLI | v2 | — |
 
-Tools: [uv](https://docs.astral.sh/uv/) for Python, [Bun](https://bun.sh) for the storefront, Docker with arm64 support (native on Apple silicon or Graviton), and AWS CLI v2 for the deploy.
+Tools: [uv](https://docs.astral.sh/uv/) for Python, [Bun](https://bun.sh) for the storefront, and Docker with arm64 support if you build the image.
 
 ## 1. Run the vision service locally
 
@@ -54,124 +53,36 @@ bun install
 cp .env.example .env.local
 ```
 
-Set these in `.env.local`, in addition to the store's existing keys (Turso, Stripe test key, Firecrawl):
+Set these in `.env.local`, in addition to the store's existing keys (Turso, Stripe test key):
 
 | Variable | Value | Purpose |
 |---|---|---|
-| `SCREENSHOT_VISION` | `opencv` (default) or `luna` | Which perception path `/api/screenshot-costume` uses. `luna` is the previous language-model path, kept for comparison. |
-| `VISION_SERVICE_URL` | `http://localhost:8080` locally, the CloudFront URL in production | Base URL of the vision service. With `opencv` selected and this unset, the route returns 503. |
-| `VISION_SERVICE_TOKEN` | the same token the service was started with | Bearer token on every request except `/healthz`. |
-| `FIRECRAWL_API_KEY` | your key | Merchant search and product-photo discovery. |
-| `OPENAI_API_KEY` | your key | Only needed for `SCREENSHOT_VISION=luna` and the luna baseline in the evaluation. In `opencv` mode the route doesn't check it. |
+| `SCREENSHOT_VISION` | `luna` (default) or `opencv` | Which perception path `/api/screenshot-costume` uses. Set `opencv` to use the service. Any other value returns 503. |
+| `VISION_SERVICE_URL` | `http://localhost:8080` | Base URL of the vision service. If it is unset or unreachable in `opencv` mode, the route logs `screenshot_opencv_miss` and uses the Luna path. |
+| `VISION_SERVICE_TOKEN` | the token the service was started with | Bearer token on every request except `/healthz`. |
+| `OPENAI_API_KEY` | your key | Required in both modes. Luna labels OpenCV's segments and is the fallback. Without it the route returns 503. |
+| `FIRECRAWL_API_KEY` | your key | Required in both modes for merchant search and product-photo discovery. |
 
 ```bash
 bun run dev
 ```
 
-Open http://localhost:3000/screenshot and upload a costume image, for example `eval/fixtures/editorial/cosmic-cowboy.jpg`.
+Open http://localhost:3000/screenshot and upload a costume image, for example `eval/traces/cosmic-cowboy-upper.png`. The response header `X-Vision-Model` shows `opencv-5:<build>+gpt-6-luna` when OpenCV served the request and `gpt-6-luna` when it fell back. The server log has one `screenshot_agent_trace` line per OpenCV request.
 
-## 3. Deploy to AWS Graviton with COOL
+## 3. Work that is not on `main`
 
-The full procedure, with every resource the scripts create, is in [`infra/README.md`](../../infra/README.md). In short:
-
-1. Subscribe to the [COOL Graviton4 AMI](https://aws.amazon.com/marketplace/pp/prodview-fdvbfiewzuehs) in AWS Marketplace with the account owner's login. Without it, `30-instance.sh` falls back to stock Ubuntu 24.04 and only the `stock` and `placeholder` tags run.
-2. Run the numbered scripts in order from `infra/`. Each one sources `00-env.sh` itself, is idempotent and prints what it created. `20-ecr.sh` pushes an arm64 `placeholder` image that only answers `/healthz`, so the instance has something to start.
-
-```bash
-cd infra
-./10-network-iam.sh
-./20-ecr.sh
-./30-instance.sh
-./40-cloudfront.sh
-./50-observability.sh
-```
-
-3. Build both images for arm64 (`vision/Dockerfile` for `stock`, `vision/Dockerfile.cool` for `cool`), push them to the `halloween-vision` ECR repository with those tags, then switch the instance to the COOL build. `deploy` writes the tag to SSM and restarts the container through SSM Run Command; a `cool*` tag mounts `/opt/cool` read-only and points `PYTHONPATH` and `LD_LIBRARY_PATH` at it.
-
-```bash
-./30-instance.sh deploy cool
-```
-
-Confirm the deployed build:
-
-```bash
-curl -s "$VISION_SERVICE_URL/healthz"
-```
-
-It should report `"build":"cool"` and `"arch":"aarch64"`.
-
-4. Add the CloudFront URL and the token to the Vercel project:
-
-```bash
-aws ssm get-parameter --name /halloween/vision/token --with-decryption --query Parameter.Value --output text
-```
-
-```bash
-vercel env add VISION_SERVICE_URL production
-```
-
-```bash
-vercel env add VISION_SERVICE_TOKEN production
-```
-
-Remove everything with the command below. It asks you to type `yes`, and it keeps the SSM token unless you pass `--all`.
-
-```bash
-./99-teardown.sh
-```
-
-## 4. Rerun the evaluation
-
-The full instructions and the scoring rules are in [`eval/README.md`](../../eval/README.md).
-
-Decomposition, OpenCV against the `gpt-6-luna` baseline, on the 25 catalog images in `eval/fixtures/editorial/` (the catalog's ghost-mannequin renders, flattened onto white by `scripts/eval-prepare.py`):
-
-```bash
-VISION_SERVICE_URL=http://localhost:8080 VISION_SERVICE_TOKEN=dev-token bun --env-file=.env.local scripts/eval-decompose.ts --pipeline both
-```
-
-This writes `eval/out/decompose.md` and caches the raw answers in `eval/out/decompose-<pipeline>.json`. `--pipeline opencv` or `--pipeline luna` runs one side, and `--rescore` rebuilds the report from the cache without calling either one.
-
-Agent loop, the full route in `opencv` mode. Start the storefront with `SCREENSHOT_VISION=opencv`, `VISION_SERVICE_URL`, `VISION_SERVICE_TOKEN` and `FIRECRAWL_API_KEY` set, then:
-
-```bash
-bun scripts/eval-agent.ts --base http://localhost:3000
-```
-
-This writes `eval/out/agent.md` and `eval/out/contact-sheet.html`. Label each row of the contact sheet accept or reject, save the download as `eval/match-labels.json`, and run `bun scripts/eval-agent.ts --rescore` to add the human acceptance rate.
-
-## 5. Rerun the COOL benchmark
-
-Not runnable yet: the instance script exists, but `vision/bench/bench.py` hasn't been written, so the commands below are the intended procedure. Start the three benchmark instances (COOL on Graviton, stock on Graviton, stock on x86 `c7i.xlarge`), run the benchmark on each, and stop them:
-
-```bash
-cd infra && ./60-bench-instances.sh up
-```
-
-The instances have no inbound ports, so you reach them with SSM Session Manager. They terminate themselves 4 hours after boot if you forget `down`.
-
-On the COOL instance, run the benchmark with COOL's Python bindings:
-
-```bash
-PYTHONPATH=/opt/cool/python_3.12/site-packages LD_LIBRARY_PATH=/opt/cool/cpp_sdk/lib python3 vision/bench/bench.py
-```
-
-On the two stock instances:
-
-```bash
-cd vision && uv run python bench/bench.py
-```
-
-```bash
-cd infra && ./60-bench-instances.sh down
-```
-
-Each result file includes `cv2.getBuildInformation()`, so you can confirm which OpenCV build produced each row.
+- **AWS deployment.** The numbered AWS CLI scripts (network and IAM, ECR, instance, CloudFront, observability, benchmark instances, teardown) and their README are on the unmerged `oh-cv-aws` branch under `infra/`. Read them there with `git show origin/oh-cv-aws:infra/README.md`. To point the storefront at a deployed service, set `VISION_SERVICE_URL` and `VISION_SERVICE_TOKEN` in the Vercel project.
+- **Evaluation.** The decomposition and agent evaluation scripts, the 25 editorial fixtures, the ground truth and the Luna baseline output are on the unmerged `oh-cv-eval` branch. Start from `git show origin/oh-cv-eval:eval/README.md`.
+- **COOL benchmark.** Not written. `vision/bench/` does not exist on any branch we checked, so there is nothing to rerun.
 
 ## Checks
 
 ```bash
-bun run lint
-bun run typecheck
+bun run check
+```
+
+```bash
 bun run build
 ```
+
+`bun run check` runs typecheck, lint and tests, the same gate CI runs.
