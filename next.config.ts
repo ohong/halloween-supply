@@ -9,10 +9,15 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   outputFileTracingIncludes: {
-    "/api/try-on": ["./public/costumes/**", "./public/products/**"],
-    "/api/live-mirror/reference": ["./public/products/**"],
-    "/api/outfits": ["./public/costumes/**", "./public/products/price-tiers/**"],
-    "/api/chat": ["./public/costumes/**", "./public/products/price-tiers/**"],
+    "/api/outfits": ["./public/costumes/*.png", "./public/products/price-tiers/**"],
+    "/api/chat": ["./public/costumes/*.png", "./public/products/price-tiers/**"],
+  },
+  outputFileTracingExcludes: {
+    "/api/try-on": ["./public/costumes/**", "./public/products/price-tiers/**", "./public/products/*.jpg", "./public/videos/**", "./public/draco/**"],
+    "/api/try-on/3d": ["./public/**"],
+    "/api/try-on/3d/status": ["./public/**"],
+    "/api/outfits": ["./public/costumes/models/**", "./public/products/*-cutout.png", "./public/products/*.jpg", "./public/videos/**", "./public/draco/**"],
+    "/api/chat": ["./public/costumes/models/**", "./public/products/*-cutout.png", "./public/products/*.jpg", "./public/videos/**", "./public/draco/**"],
   },
   turbopack: {
     rules: {
