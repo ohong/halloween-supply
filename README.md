@@ -149,11 +149,9 @@ Keep credentials in local and deployment environments. Never commit them.
 ## Verify
 
 ```sh
-bun run lint
-bun run typecheck
-bun run build
-bunx --no-install playwright install --with-deps chromium
-bun run verify:release
+bunx --no-install playwright install chromium
+# Run before merging. The repository does not use GitHub Actions:
+bun run ci
 # For separate real-service checks, start the production server:
 bun run start
 # With the production server running:
