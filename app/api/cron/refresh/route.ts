@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
+import { invalidateCatalogCache } from "@/lib/catalog";
 import { refreshAllProducts } from "@/lib/checkout/refresh";
 
 export const maxDuration = 300;
@@ -21,7 +22,10 @@ export async function GET(request: Request) {
   }
   try {
     const summary = await refreshAllProducts();
-    if (summary.databaseWritten > 0) revalidateTag("catalog", { expire: 0 });
+    if (summary.databaseWritten > 0) {
+      invalidateCatalogCache();
+      revalidateTag("catalog", { expire: 0 });
+    }
     return Response.json(
       summary,
       { status: summary.status === "error" ? 503 : summary.status === "partial" ? 207 : 200, headers },
