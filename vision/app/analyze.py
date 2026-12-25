@@ -9,6 +9,14 @@ from . import colors, models, scoring
 from .imageio import encode_jpeg_b64
 
 MIN_AREA_FRAC = 0.005
+_KERNEL_3 = np.ones((3, 3), np.uint8)
+_KERNEL_5 = np.ones((5, 5), np.uint8)
+_KERNEL_15 = np.ones((15, 15), np.uint8)
+_INV_255 = np.float32(1.0 / 255.0)
+_REGION_LUTS = {
+    region: np.array([255 if i in ids else 0 for i in range(256)], dtype=np.uint8)
+    for region, ids in models.REGION_LABELS.items()
+}
 # Words that name a costume theme. The title uses the first one found in the strongest phrase.
 THEMES = ["cowboy", "cowgirl", "pirate", "witch", "wizard", "ghost", "vampire", "mummy", "zombie", "skeleton",
           "astronaut", "space", "robot", "superhero", "ninja", "knight", "princess", "fairy", "angel", "devil",
@@ -46,7 +54,9 @@ def _clean(mask: np.ndarray) -> np.ndarray:
         return mask
     areas = stats[1:, cv2.CC_STAT_AREA]
     keep = np.flatnonzero(areas >= 0.1 * areas.max()) + 1
-    return np.isin(lab, keep).astype(np.uint8) * 255
+    lut = np.zeros(n, dtype=np.uint8)
+    lut[keep] = 255
+    return lut[lab]
 
 
 def garment_crop(bgr: np.ndarray, mask: np.ndarray, pad: float = 0.08) -> np.ndarray:
@@ -55,16 +65,30 @@ def garment_crop(bgr: np.ndarray, mask: np.ndarray, pad: float = 0.08) -> np.nda
     p = int(max(w, h) * pad)
     x0, y0 = max(0, x - p), max(0, y - p)
     x1, y1 = min(bgr.shape[1], x + w + p), min(bgr.shape[0], y + h + p)
-    m = cv2.dilate(mask, np.ones((5, 5), np.uint8))[y0:y1, x0:x1]
-    soft = cv2.GaussianBlur(m, (5, 5), 0).astype(np.float32)[..., None] / 255.0
-    return (bgr[y0:y1, x0:x1].astype(np.float32) * soft + 255.0 * (1 - soft)).astype(np.uint8)
+    # Dilate only the padded ROI (+2px kernel margin) rather than the full frame.
+    dx0, dy0 = max(0, x0 - 2), max(0, y0 - 2)
+    dx1, dy1 = min(bgr.shape[1], x1 + 2), min(bgr.shape[0], y1 + 2)
+    m = cv2.dilate(mask[dy0:dy1, dx0:dx1], _KERNEL_5)[y0 - dy0:y1 - dy0, x0 - dx0:x1 - dx0]
+    soft = cv2.GaussianBlur(m, (5, 5), 0).astype(np.float32)[..., None] * _INV_255
+    return (bgr[y0:y1, x0:x1].astype(np.float32) * soft + np.float32(255.0) * (np.float32(1.0) - soft)).astype(np.uint8)
+
+
+def measure_palette(bgr: np.ndarray, mask: np.ndarray) -> list[dict]:
+    x, y, w, h = cv2.boundingRect(mask)
+    if w == 0 or h == 0:
+        return []
+    x0, y0 = max(0, x - 1), max(0, y - 1)
+    x1, y1 = min(bgr.shape[1], x + w + 1), min(bgr.shape[0], y + h + 1)
+    roi_bgr = bgr[y0:y1, x0:x1]
+    roi_mask = mask[y0:y1, x0:x1]
+    inner = cv2.erode(roi_mask, _KERNEL_3)
+    if np.count_nonzero(inner) < 100:
+        inner = roi_mask
+    return colors.palette(roi_bgr, inner)
 
 
 def measure_colors(bgr: np.ndarray, mask: np.ndarray) -> tuple[list[dict], str]:
-    inner = cv2.erode(mask, np.ones((3, 3), np.uint8))
-    if np.count_nonzero(inner) < 100:
-        inner = mask
-    pal = colors.palette(bgr, inner)
+    pal = measure_palette(bgr, mask)
     return pal, ("patterned" if colors.is_patterned(bgr, mask, pal) else "solid")
 
 
@@ -73,7 +97,7 @@ def person(labels: np.ndarray, prob: np.ndarray) -> dict:
     if np.count_nonzero(fg) < 0.01 * fg.size:
         return {"found": False, "bbox": [0, 0, 0, 0], "confidence": 0.0, "outline": []}
     # Join a person's pieces (arms split from the torso by a bag strap) before finding the largest blob.
-    joined = cv2.dilate(fg, np.ones((15, 15), np.uint8))
+    joined = cv2.dilate(fg, _KERNEL_15)
     n, lab, stats, _ = cv2.connectedComponentsWithStats(joined, connectivity=8)
     big = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
     main = (lab == big) & (fg > 0)
@@ -104,11 +128,11 @@ def analyze(bgr: np.ndarray, max_pieces: int = 8) -> dict:
 
     t0 = time.perf_counter()
     found = []
-    for region, ids in models.REGION_LABELS.items():
-        m = np.isin(labels, ids).astype(np.uint8) * 255
+    for region in models.REGION_LABELS:
+        m = _REGION_LUTS[region][labels]
         if np.count_nonzero(m) < MIN_AREA_FRAC * area:
             continue
-        m = _clean(cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)))
+        m = _clean(cv2.morphologyEx(m, cv2.MORPH_OPEN, _KERNEL_3))
         frac = np.count_nonzero(m) / area
         if frac < MIN_AREA_FRAC:
             continue

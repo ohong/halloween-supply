@@ -4,10 +4,13 @@ import cv2
 import numpy as np
 
 from . import colors, models, scoring
-from .analyze import garment_crop, measure_colors
+from .analyze import _REGION_LUTS, garment_crop, measure_palette
 
 GRABCUT_SIDE = 320  # GrabCut runs at this long side, then the mask is scaled back up
 WHITE = 235  # a pixel with all channels above this counts as studio background
+_BODY_LUT = np.array([i in models.BODY_LABELS for i in range(256)], dtype=bool)
+_KERNEL_3 = np.ones((3, 3), np.uint8)
+_KERNEL_5 = np.ones((5, 5), np.uint8)
 
 
 def is_white_background(bgr: np.ndarray) -> bool:
@@ -26,16 +29,18 @@ def grabcut_mask(bgr: np.ndarray) -> np.ndarray:
     # Background = white pixels connected to the image border (white inside the garment stays foreground).
     n, lab = cv2.connectedComponents(white, connectivity=4)
     edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
-    bg = np.isin(lab, edge[edge > 0])
+    edge_lut = np.zeros(n, dtype=bool)
+    edge_lut[edge[edge > 0]] = True
+    bg = edge_lut[lab]
     gc = np.where(bg, cv2.GC_PR_BGD, cv2.GC_PR_FGD).astype(np.uint8)
-    gc[cv2.erode(bg.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0] = cv2.GC_BGD
+    gc[cv2.erode(bg.astype(np.uint8), _KERNEL_5) > 0] = cv2.GC_BGD
     if np.count_nonzero(gc != cv2.GC_BGD) < 50 or np.count_nonzero(gc == cv2.GC_BGD) < 50:
         m = (~bg).astype(np.uint8) * 255
     else:
         bgd, fgd = np.zeros((1, 65), np.float64), np.zeros((1, 65), np.float64)
         cv2.grabCut(small, gc, None, bgd, fgd, 3, cv2.GC_INIT_WITH_MASK)
-        m = np.isin(gc, [cv2.GC_FGD, cv2.GC_PR_FGD]).astype(np.uint8) * 255
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        m = ((gc == cv2.GC_FGD) | (gc == cv2.GC_PR_FGD)).astype(np.uint8) * 255
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, _KERNEL_3)
     return cv2.resize(m, (w, h), interpolation=cv2.INTER_NEAREST)
 
 
@@ -46,7 +51,7 @@ def threshold_mask(bgr: np.ndarray) -> np.ndarray:
                              lab[:, :4].reshape(-1, 3), lab[:, -4:].reshape(-1, 3)])
     d = np.linalg.norm(lab - np.median(border, axis=0), axis=2)
     m = (d > 18).astype(np.uint8) * 255
-    return cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    return cv2.morphologyEx(m, cv2.MORPH_OPEN, _KERNEL_5)
 
 
 def low_quality(bgr: np.ndarray) -> bool:
@@ -64,9 +69,10 @@ def foregrounds(images: list[np.ndarray], region: str) -> list[tuple[str, np.nda
         else:
             seg_idx.append(i)
     if seg_idx:
+        region_lut = _REGION_LUTS[region]
         for i, (labels, _) in zip(seg_idx, models.segment([images[i] for i in seg_idx])):
-            m = np.isin(labels, models.REGION_LABELS[region]).astype(np.uint8) * 255
-            worn = np.isin(labels, models.BODY_LABELS).mean() > 0.01
+            m = region_lut[labels]
+            worn = _BODY_LUT[labels].mean() > 0.01
             if worn or np.count_nonzero(m) > scoring.MIN_GARMENT_FRAC * m.size:
                 out[i] = ("segmenter", m)
             else:
@@ -97,7 +103,7 @@ def match(piece: dict, images: list[tuple[str, np.ndarray]]) -> list[dict]:
         reasons = []
         sim = float(piece_emb @ e)
         if ok:
-            pal, _ = measure_colors(bgr, m)
+            pal = measure_palette(bgr, m)
             hist = colors.hs_hist_from_palette(pal)
         else:
             pal, hist = [], None
