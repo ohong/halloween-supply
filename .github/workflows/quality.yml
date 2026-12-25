@@ -36,8 +36,27 @@ jobs:
         with:
           bun-version: "1.3.3"
 
+      - name: Cache Bun packages
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
+
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
+
+      - name: Cache Next.js and ESLint
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            .next/cache
+            tsconfig.tsbuildinfo
+          key: next-${{ runner.os }}-${{ hashFiles('bun.lock', 'next.config.ts', 'eslint.config.mjs', 'tsconfig.json') }}-${{ github.sha }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('bun.lock', 'next.config.ts', 'eslint.config.mjs', 'tsconfig.json') }}-
+            next-${{ runner.os }}-
 
       - name: Check
         run: bun run check
@@ -45,8 +64,24 @@ jobs:
       - name: Build production app
         run: bun run build
 
+      - name: Resolve Playwright version
+        id: playwright-version
+        run: echo "version=$(bun -e 'const pkg = await Bun.file(\"package.json\").json(); console.log(pkg.devDependencies.playwright)')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright Chromium
+        id: playwright-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+
       - name: Install Chromium
-        run: bunx --no-install playwright install --with-deps chromium
+        run: |
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
+            bunx --no-install playwright install-deps chromium
+          else
+            bunx --no-install playwright install --with-deps chromium
+          fi
 
       - name: Verify local production app
         run: bun run verify:release
