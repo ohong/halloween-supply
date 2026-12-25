@@ -7,18 +7,42 @@ import * as query from "./catalog/queries";
 import type { AlternativeFilters, CostumeSnapshot, CostumeView, PickReason, ProductOption, SharedMerchant } from "./types";
 
 export type CatalogSource = "database" | "snapshot";
+const CACHE_TTL_MS = 30_000;
 let retryAfter = 0;
+let cachedDb: { url: string; snapshots: CostumeSnapshot[]; expiresAt: number } | undefined;
+let inflightDb: { url: string; promise: Promise<CostumeSnapshot[]> } | undefined;
+
+/** Clear the process-local database snapshot cache after a catalog write. */
+export function invalidateCatalogCache(): void {
+  cachedDb = undefined;
+  inflightDb = undefined;
+}
 
 /** The source is returned with its data, so concurrent requests cannot misreport it. */
 export async function readCatalogs(): Promise<{ source: CatalogSource; snapshots: CostumeSnapshot[] }> {
-  if (isDatabaseConfigured() && performance.now() >= retryAfter) {
+  const now = performance.now();
+  if (isDatabaseConfigured() && now >= retryAfter) {
+    const url = process.env.TURSO_DATABASE_URL ?? "";
+    if (cachedDb && cachedDb.url === url && now < cachedDb.expiresAt) {
+      return { source: "database", snapshots: cachedDb.snapshots };
+    }
     try {
-      const snapshots = await readSnapshots();
-      if (!snapshots.length) throw new Error("Empty catalog");
+      let pending = inflightDb?.url === url ? inflightDb.promise : undefined;
+      if (!pending) {
+        pending = readSnapshots().then((snapshots) => {
+          if (!snapshots.length) throw new Error("Empty catalog");
+          cachedDb = { url, snapshots, expiresAt: performance.now() + CACHE_TTL_MS };
+          return snapshots;
+        }).finally(() => {
+          if (inflightDb?.promise === pending) inflightDb = undefined;
+        });
+        inflightDb = { url, promise: pending };
+      }
+      const snapshots = await pending;
       retryAfter = 0;
       return { source: "database", snapshots };
     } catch {
-      retryAfter = performance.now() + 30_000;
+      retryAfter = performance.now() + CACHE_TTL_MS;
       console.warn("[catalog] database unavailable; serving bundled catalogs and retrying in 30 seconds");
     }
   }

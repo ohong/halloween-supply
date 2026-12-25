@@ -2,22 +2,31 @@ import "server-only";
 
 import { z } from "zod";
 import { readCatalogs } from "@/lib/catalog";
-import { getCostume } from "@/lib/catalog/queries";
+import { buildCostumeView } from "@/lib/catalog/queries";
 import type { MirrorCatalogContext, MirrorCatalogLook, MirrorCatalogMatch, MirrorCommand, MirrorOutfit, MirrorAction } from "./types";
 import { mixMirrorPieces } from "./mixed-outfit";
 import { COLORS, MATERIALS, PRICE_CEILINGS, STYLES, filterCandidates, matchTags, type CatalogFilters } from "./catalog-tags";
 import { catalogCategories, type CatalogFilterAnswers, type CatalogFilterName } from "./catalog-filters";
 import { outfitSnapshot, type DecisionQuestion } from "./voice-decisions";
 import { voiceOpenAI, VoiceError } from "./voice-server";
-import type { CostumeView } from "@/lib/types";
+import type { CostumeSnapshot, CostumeView } from "@/lib/types";
 import { openaiDecisionModel, openaiMirrorReasoningModel } from "@/lib/ai/models";
 import { guardProvider, UNAVAILABLE } from "@/lib/guard";
 
-/** One database read supplies every published look; guest drafts remain unlisted. */
-export async function readMirrorInventory() {
-  const { source, snapshots } = await readCatalogs();
-  const views = (await Promise.all(snapshots.map(snapshot => getCostume(snapshots, snapshot.costume.slug))))
-    .filter((view): view is CostumeView => view !== null);
+type DerivedInventory = {
+  views: CostumeView[];
+  looks: MirrorCatalogLook[];
+  matches: MirrorCatalogMatch[];
+  counts: { costumes: number; pieces: number; products: number };
+};
+// Derived views depend only on the immutable snapshot array, so caching by
+// reference avoids rebuilding 50 costumes on every mirror/try-on/checkout call.
+const inventoryCache = new WeakMap<CostumeSnapshot[], DerivedInventory>();
+
+function deriveInventory(snapshots: CostumeSnapshot[]): DerivedInventory {
+  const cached = inventoryCache.get(snapshots);
+  if (cached) return cached;
+  const views = snapshots.map(buildCostumeView).filter((view): view is CostumeView => view !== null);
   const looks: MirrorCatalogLook[] = views.map(({ costume, pieces }) => ({
     slug: costume.slug, name: costume.name, description: costume.description, image: costume.image,
     pieces: pieces.map(({ piece }) => ({ id: piece.id, name: piece.name, category: piece.category })),
@@ -26,11 +35,22 @@ export async function readMirrorInventory() {
     costumeSlug: costume.slug, costumeName: costume.name, pieceId: piece.id, pieceName: piece.name,
     productId: option.product.id, option,
   }))));
-  return { source, views, looks, matches, counts: {
-    costumes: views.length,
-    pieces: new Set(matches.map(match => match.pieceId)).size,
-    products: new Set(matches.map(match => match.productId)).size,
-  } };
+  const derived: DerivedInventory = {
+    views, looks, matches,
+    counts: {
+      costumes: views.length,
+      pieces: new Set(matches.map(match => match.pieceId)).size,
+      products: new Set(matches.map(match => match.productId)).size,
+    },
+  };
+  inventoryCache.set(snapshots, derived);
+  return derived;
+}
+
+/** One database read supplies every published look; guest drafts remain unlisted. */
+export async function readMirrorInventory() {
+  const { source, snapshots } = await readCatalogs();
+  return { source, ...deriveInventory(snapshots) };
 }
 
 export function inventoryOverview(inventory: Awaited<ReturnType<typeof readMirrorInventory>>) {

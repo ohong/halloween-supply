@@ -72,9 +72,8 @@ function allMatches(snapshots: CostumeSnapshot[]): Array<RawMatch & { pieceFull:
   return out;
 }
 
-export async function getCostume(snapshots: CostumeSnapshot[], slug: string): Promise<CostumeView | null> {
-  const s = snapshots.find((x) => x.costume.slug === slug);
-  if (!s || s.costume.status !== "live") return null;
+export function buildCostumeView(s: CostumeSnapshot): CostumeView | null {
+  if (s.costume.status !== "live") return null;
   const raws = allMatches([s]);
   const pieces = s.pieces
     .map((sp) => {
@@ -89,14 +88,19 @@ export async function getCostume(snapshots: CostumeSnapshot[], slug: string): Pr
   return { costume: s.costume, pieces };
 }
 
+export async function getCostume(snapshots: CostumeSnapshot[], slug: string): Promise<CostumeView | null> {
+  const s = snapshots.find((x) => x.costume.slug === slug);
+  return s ? buildCostumeView(s) : null;
+}
+
 export async function getAlternatives(
   snapshots: CostumeSnapshot[],
   pieceId: string,
   opts: { localOnly?: boolean; maxPriceCents?: number; costumeSlug?: string } = {},
 ): Promise<ProductOption[]> {
-  const options = allMatches(snapshots)
+  const scope = opts.costumeSlug ? snapshots.filter((s) => s.costume.slug === opts.costumeSlug) : snapshots;
+  const options = allMatches(scope)
     .filter((r) => r.piece.id === pieceId)
-    .filter((r) => !opts.costumeSlug || r.costumeSlug === opts.costumeSlug)
     .filter((r) => opts.maxPriceCents === undefined || r.product.priceCents <= opts.maxPriceCents)
     .filter((r) => !opts.localOnly || r.regionName === "Bay Area")
     .map(buildOption);
