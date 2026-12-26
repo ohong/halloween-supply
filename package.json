@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "ci": "bun run check && bun run build && bun run verify:release",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
