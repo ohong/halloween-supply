@@ -9,6 +9,6 @@ case "$file" in
 esac
 [ -f "$file" ] || exit 0
 cd "$root" || exit 0
-out=$(bunx eslint --no-warn-ignored "$file" 2>&1) && exit 0
+out=$(bunx eslint --cache --cache-location .next/cache/eslint --no-warn-ignored "$file" 2>&1) && exit 0
 printf '%s\n' "$out" >&2
 exit 2

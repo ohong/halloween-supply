@@ -1,7 +1,7 @@
 import "server-only";
 
 import { isDatabaseConfigured } from "../db/client";
-import { readSnapshots, updateProducts, type ProductUpdate } from "../db/catalog";
+import { readSnapshots, updateProducts, type ProductUpdate } from "../db/catalog-runtime";
 import type { Product } from "../types";
 import { verifyProduct } from "./verify";
 import { catalogFacts, type CatalogFacts } from "./catalog-facts";

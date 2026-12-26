@@ -1,7 +1,7 @@
 import "server-only";
 
 import { isDatabaseConfigured } from "./db/client";
-import { readSnapshots } from "./db/catalog";
+import { readSnapshots } from "./db/catalog-runtime";
 import { SNAPSHOTS } from "./catalog/fallback";
 import * as query from "./catalog/queries";
 import type { AlternativeFilters, CostumeSnapshot, CostumeView, PickReason, ProductOption, SharedMerchant } from "./types";
