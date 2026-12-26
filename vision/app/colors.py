@@ -129,11 +129,23 @@ def hs_hist(bgr: np.ndarray, mask) -> np.ndarray:
     return h
 
 
+_KERNEL_7 = np.ones((7, 7), np.uint8)
+
+
 def is_patterned(bgr: np.ndarray, mask: np.ndarray, colors: list[dict]) -> bool:
     if len(colors) >= 2 and colors[1]["frac"] > 0.25 and ciede2000(colors[0]["lab"], colors[1]["lab"]) > 20:
         return True
-    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
-    edges = cv2.Canny(gray, 60, 160)
-    inner = cv2.erode(mask, np.ones((7, 7), np.uint8))
+    x, y, w, h = cv2.boundingRect(mask)
+    if w < 7 or h < 7:
+        return False
+    # Crop with margin so the 7x7 erosion and Canny hysteresis see identical neighborhood pixels.
+    pad = 16
+    x0, y0 = max(0, x - pad), max(0, y - pad)
+    x1, y1 = min(bgr.shape[1], x + w + pad), min(bgr.shape[0], y + h + pad)
+    inner = cv2.erode(mask[y0:y1, x0:x1], _KERNEL_7)
     n = int(np.count_nonzero(inner))
-    return n > 200 and np.count_nonzero(edges[inner > 0]) / n > 0.15
+    if n <= 200:
+        return False
+    gray = cv2.cvtColor(bgr[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY)
+    edges = cv2.Canny(gray, 60, 160)
+    return np.count_nonzero(edges[inner > 0]) / n > 0.15

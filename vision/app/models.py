@@ -30,8 +30,11 @@ REGION_LABELS = {
 BODY_LABELS = [2, 11, 12, 13, 14, 15]  # hair, face, legs, arms: visible skin means a person wears it
 
 SEG_SIZE = int(os.environ.get("SEG_SIZE", "512"))
-SEG_MEAN, SEG_STD = np.array([0.485, 0.456, 0.406]), np.array([0.229, 0.224, 0.225])
-CLIP_MEAN, CLIP_STD = np.array([0.48145466, 0.4578275, 0.40821073]), np.array([0.26862954, 0.26130258, 0.27577711])
+SEG_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
+SEG_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+CLIP_MEAN = np.array([0.48145466, 0.4578275, 0.40821073], dtype=np.float32)
+CLIP_STD = np.array([0.26862954, 0.26130258, 0.27577711], dtype=np.float32)
+_INV_255 = np.float32(1.0 / 255.0)
 
 
 def _fingerprint(path: Path) -> str:
@@ -60,16 +63,18 @@ def segment(bgr_images: list[np.ndarray]) -> list[tuple[np.ndarray, np.ndarray]]
     out = []
     for bgr in bgr_images:
         rgb = cv2.cvtColor(cv2.resize(bgr, (SEG_SIZE, SEG_SIZE), interpolation=cv2.INTER_LINEAR), cv2.COLOR_BGR2RGB)
-        blob = ((rgb.astype(np.float32) / 255.0 - SEG_MEAN) / SEG_STD).transpose(2, 0, 1)[None].astype(np.float32)
+        blob = ((rgb.astype(np.float32) * _INV_255 - SEG_MEAN) / SEG_STD).transpose(2, 0, 1)[None]
         with SEG_LOCK:
             SEG_NET.setInput(blob)
             lg = SEG_NET.forward()[0]  # 18 x S/4 x S/4
         h, w = bgr.shape[:2]
         up = cv2.resize(lg.transpose(1, 2, 0), (w, h), interpolation=cv2.INTER_LINEAR)  # HxWx18
-        up -= up.max(axis=2, keepdims=True)
+        # After subtracting the per-pixel max, exp(max - max) == 1.0, avoiding a second 18-channel max/argmax scan.
+        labels = up.argmax(axis=2)
+        up -= np.take_along_axis(up, labels[..., None], axis=2)
         np.exp(up, out=up)
-        prob = up.max(axis=2) / up.sum(axis=2)
-        out.append((up.argmax(axis=2).astype(np.uint8), prob.astype(np.float32)))
+        prob = (np.float32(1.0) / up.sum(axis=2)).astype(np.float32)
+        out.append((labels.astype(np.uint8), prob))
     return out
 
 
@@ -80,7 +85,7 @@ def clip_blob(bgr: np.ndarray) -> np.ndarray:
     sq = np.full((s, s, 3), 255, np.uint8)
     sq[(s - h) // 2:(s - h) // 2 + h, (s - w) // 2:(s - w) // 2 + w] = bgr
     rgb = cv2.cvtColor(cv2.resize(sq, (224, 224), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB)
-    return ((rgb.astype(np.float32) / 255.0 - CLIP_MEAN) / CLIP_STD).transpose(2, 0, 1).astype(np.float32)
+    return ((rgb.astype(np.float32) * _INV_255 - CLIP_MEAN) / CLIP_STD).transpose(2, 0, 1)
 
 
 def embed(bgr_crops: list[np.ndarray]) -> np.ndarray:
