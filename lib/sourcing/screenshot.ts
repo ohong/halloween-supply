@@ -157,6 +157,7 @@ export function primaryPieces(pieces: readonly { slot?: string }[], count = 3) {
 }
 
 // A shop's cart currency is stable, so later screenshots skip this round trip. Failures are retried.
+const MAX_CURRENCY_CACHE = 256;
 const currencies = new Map<string, Promise<string | null>>();
 
 export function screenshotSourcing(signal: AbortSignal, log: SourcingLog, reference: Buffer | null) {
@@ -179,6 +180,7 @@ export function screenshotSourcing(signal: AbortSignal, log: SourcingLog, refere
       pending = fetch(`${origin}/cart.js?currency=USD`, { cache: "no-store", redirect: "error",
         signal: AbortSignal.any([readSignal, AbortSignal.timeout(2_000)]), headers: { Accept: "application/json" } })
         .then(async response => response.ok ? (await response.json() as { currency?: string }).currency ?? null : null).catch(() => null); // Best-effort currency probe.
+      if (currencies.size >= MAX_CURRENCY_CACHE) currencies.delete(currencies.keys().next().value!);
       currencies.set(origin, pending);
       void pending.then(value => { if (!value) currencies.delete(origin); });
     }
